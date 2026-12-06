@@ -1,0 +1,1055 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>용산 IMAX관 예매·관람 체험 (비공식)</title>
+<meta name="description" content="CGV 용산아이파크몰 IMAX관을 예매부터 관람까지 3D로 체험하는 비공식 팬 제작 페이지. 실제 예매·결제는 되지 않습니다.">
+<link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 64 64'%3E%3Crect width='64' height='64' rx='14' fill='%23141416'/%3E%3Cpath d='M10 18 Q32 10 54 18 L52 40 Q32 34 12 40 Z' fill='%23e8f0ff'/%3E%3Cg fill='%23e2382d'%3E%3Crect x='12' y='46' width='8' height='6' rx='2'/%3E%3Crect x='24' y='46' width='8' height='6' rx='2'/%3E%3Crect x='36' y='46' width='8' height='6' rx='2'/%3E%3Crect x='48' y='46' width='6' height='6' rx='2'/%3E%3C/g%3E%3C/svg%3E">
+<style>
+:root{--red:#e2382d;--red2:#ff5a4f;--bg:#0e0f12;--panel:#17181d;--line:#2a2c33;--txt:#ececf0;--mut:#9a9ca6;--ok:#2fbf71}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:#000;color:var(--txt);font-family:-apple-system,BlinkMacSystemFont,"Apple SD Gothic Neo","Pretendard","Noto Sans KR","Malgun Gothic",sans-serif;overflow:hidden}
+canvas#gl{position:fixed;inset:0;width:100%;height:100%;display:block;touch-action:none}
+button{font:inherit;color:inherit;cursor:pointer}
+.hidden{display:none!important}
+.btn{background:#24262d;border:1px solid #34363e;border-radius:10px;padding:10px 16px;font-size:14px}
+.btn:hover{background:#2e3038}
+.btn.primary{background:var(--red);border-color:var(--red);color:#fff;font-weight:700}
+.btn.primary:hover{background:var(--red2)}
+.btn:disabled{opacity:.4;cursor:not-allowed}
+.btn.sm{padding:6px 10px;font-size:13px;border-radius:8px}
+#topbar{position:fixed;top:0;left:0;right:0;display:flex;align-items:center;gap:10px;padding:10px 16px;z-index:30;pointer-events:none}
+#topbar>*{pointer-events:auto}
+.brand{font-weight:800;letter-spacing:-.3px;font-size:15px;display:flex;align-items:center;gap:8px;text-shadow:0 1px 6px #000}
+.brand b{color:var(--red2)}
+.badge{font-size:11px;padding:3px 8px;border-radius:99px;background:#000a;border:1px solid #fff3}
+#topbar .sp{flex:1}
+#home{position:fixed;inset:0;z-index:10;display:flex;flex-direction:column;justify-content:flex-end;padding:0 6vw 8vh;background:linear-gradient(180deg,#0000 30%,#000c 85%)}
+#home h1{font-size:clamp(28px,5vw,54px);margin:0 0 10px;letter-spacing:-1px;line-height:1.1}
+#home p.lead{color:#cfd1d8;max-width:640px;margin:0 0 22px;line-height:1.6}
+#home .row{display:flex;gap:12px;flex-wrap:wrap}
+#home .btn{font-size:16px;padding:14px 22px}
+.facts{display:flex;gap:8px;flex-wrap:wrap;margin:0 0 18px}
+.facts span{font-size:12px;color:#ddd;background:#ffffff14;border:1px solid #ffffff1f;border-radius:99px;padding:4px 10px}
+.facts span.est{border-style:dashed;color:#ffd28a}
+.disc{font-size:12px;color:var(--mut);margin-top:18px;max-width:720px;line-height:1.6}
+/* booking */
+#booking{position:fixed;inset:0;z-index:20;background:#000b;display:flex;align-items:center;justify-content:center;padding:56px 12px 12px}
+.bk{width:min(1100px,100%);height:min(780px,100%);background:var(--panel);border:1px solid var(--line);border-radius:16px;display:flex;flex-direction:column;overflow:hidden}
+.bk-head{display:flex;align-items:center;gap:6px;padding:12px 16px;border-bottom:1px solid var(--line);overflow-x:auto}
+.step{font-size:13px;color:var(--mut);padding:6px 10px;border-radius:99px;white-space:nowrap}
+.step.on{background:var(--red);color:#fff;font-weight:700}
+.step.done{color:#ddd}
+.bk-head .sp{flex:1}
+.bk-body{flex:1;overflow:auto;padding:18px}
+.bk-foot{display:flex;align-items:center;gap:10px;padding:12px 16px;border-top:1px solid var(--line);background:#121317}
+.bk-foot .sum{flex:1;font-size:13px;color:#cfd1d8;line-height:1.5}
+.note{font-size:12px;color:var(--mut);line-height:1.6}
+.movies{display:grid;grid-template-columns:repeat(auto-fill,minmax(170px,210px));gap:16px}
+.movie{background:#1e2026;border:2px solid transparent;border-radius:14px;overflow:hidden;text-align:left;padding:0}
+.movie.sel{border-color:var(--red)}
+.movie img{width:100%;aspect-ratio:185/265;object-fit:cover;display:block;background:#2a2c33}
+.movie .mi{padding:10px 12px}
+.movie h3{margin:0 0 6px;font-size:16px;display:flex;align-items:center;gap:6px}
+.movie .meta{font-size:12px;color:var(--mut);line-height:1.6}
+.age{display:inline-flex;align-items:center;justify-content:center;min-width:22px;height:22px;border-radius:6px;font-size:11px;font-weight:800;color:#fff;padding:0 4px}
+.age.a12{background:#e2a312}.age.a15{background:#e8701d}.age.a19{background:#d32f2f}.age.aall{background:#2e9b4f}
+.dates{display:flex;gap:8px;overflow-x:auto;padding-bottom:6px;margin-bottom:16px}
+.date{min-width:64px;border:1px solid var(--line);background:#1e2026;border-radius:10px;padding:8px;text-align:center;font-size:12px}
+.date b{display:block;font-size:20px}
+.date.sel{background:var(--red);border-color:var(--red)}
+.date.sun b{color:#ff8a80}.date.sat b{color:#82b1ff}.date.sel b{color:#fff}
+.times{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px}
+.time{border:1px solid var(--line);background:#1e2026;border-radius:10px;padding:10px;text-align:left}
+.time b{font-size:18px}
+.time small{display:block;color:var(--mut);margin-top:4px}
+.time.sel{border-color:var(--red);background:#2a1513}
+.time:disabled{opacity:.45;cursor:not-allowed}
+.people{display:flex;flex-direction:column;gap:14px;max-width:520px}
+.pp{display:flex;align-items:center;gap:12px;background:#1e2026;border-radius:12px;padding:12px 14px}
+.pp .l{flex:1}.pp .l small{display:block;color:var(--mut);font-size:12px}
+.pp .n{width:30px;text-align:center;font-weight:800;font-size:18px}
+.pp button{width:34px;height:34px;border-radius:50%;border:1px solid #444;background:#26282f;font-size:18px}
+.pp button:disabled{opacity:.3;cursor:not-allowed}
+/* seat map */
+.mapwrap{--sz:clamp(9px,calc((100vw - 160px) / 56),17px);display:flex;flex-direction:column;align-items:center;gap:6px;min-width:max-content}
+.screenbar{width:76%;height:16px;border-radius:50% 50% 0 0/100% 100% 0 0;background:linear-gradient(#cfd8ff,#5d6b9a);box-shadow:0 6px 24px #8fa6ff55;margin-bottom:4px}
+.screenlbl{font-size:11px;color:var(--mut);letter-spacing:4px;margin-bottom:14px}
+.srow{display:flex;align-items:center;gap:0}
+.srow .rl{width:20px;text-align:center;font-size:11px;color:var(--mut);font-weight:700}
+.seat{width:var(--sz);height:var(--sz);margin:1px;border-radius:4px 4px 3px 3px;border:none;background:#4a4d57;font-size:8px;color:#0000;padding:0}
+.seat:hover{background:#8a8d98;color:#fff}
+.seat.sold{background:#26272c;cursor:not-allowed}
+.seat.sold:hover{background:#26272c;color:#0000}
+.seat.mine{background:var(--red);color:#fff}
+.seat.cmp{outline:2px solid #4fc3f7}
+.gap{width:calc(var(--sz) + 2px);height:calc(var(--sz) + 2px)}
+.aisle{width:calc(var(--sz) * 1.2)}
+.legend{display:flex;gap:14px;font-size:12px;color:var(--mut);margin:10px 0;flex-wrap:wrap;justify-content:center}
+.legend i{display:inline-block;width:12px;height:12px;border-radius:3px;vertical-align:-2px;margin-right:4px}
+.paybox{display:grid;grid-template-columns:1fr 1fr;gap:20px}
+@media(max-width:760px){.paybox{grid-template-columns:1fr}}
+.card{background:#1e2026;border-radius:14px;padding:16px}
+.card h4{margin:0 0 10px}
+.line{display:flex;justify-content:space-between;font-size:14px;padding:4px 0}
+.line.tot{border-top:1px solid #333;margin-top:8px;padding-top:10px;font-weight:800;font-size:17px}
+.pm{display:flex;gap:8px;flex-wrap:wrap}
+.pm button{flex:1;min-width:120px;border:1px solid #3a3c44;background:#24262d;border-radius:10px;padding:12px}
+.pm button.sel{border-color:var(--red);background:#2a1513}
+.ticket{width:min(360px,100%);margin:0 auto;background:linear-gradient(160deg,#fafafa,#e9e9ef);color:#111;border-radius:18px;overflow:hidden;box-shadow:0 20px 60px #0008}
+.ticket .tt{background:#111;color:#fff;padding:16px 18px}
+.ticket .tt small{color:#ff8a80;font-weight:700}
+.ticket .tb{padding:16px 18px;font-size:14px;line-height:1.8}
+.ticket .tb b{font-size:20px}
+.ticket .qr{display:flex;align-items:center;gap:14px;padding:0 18px 18px}
+.ticket canvas{width:110px;height:110px;image-rendering:pixelated}
+.perf{border-top:2px dashed #bbb;margin:0 12px}
+/* preview */
+#preview{position:fixed;inset:0;z-index:15;pointer-events:none}
+#preview .pv-top{position:absolute;top:50px;left:0;right:0;display:flex;justify-content:center;gap:10px;pointer-events:auto}
+#preview .pane{position:absolute;bottom:14px;width:min(440px,46vw);pointer-events:auto;background:#0e0f12e6;border:1px solid #ffffff22;border-radius:14px;padding:12px 14px}
+#preview .pane h4{margin:0 0 8px;font-size:15px;display:flex;align-items:center;gap:8px}
+.metrics{display:grid;grid-template-columns:1fr 1fr;gap:6px 12px}
+.metrics div{font-size:12px;color:var(--mut)}
+.metrics b{display:block;font-size:20px;color:#fff}
+.metrics em{font-style:normal;font-size:11px;color:#ffd28a}
+.pv-split{position:absolute;top:0;bottom:0;left:50%;width:2px;background:#fff5}
+.pv-hint{position:absolute;top:96px;left:50%;transform:translateX(-50%);font-size:12px;color:#ddd;background:#0008;padding:4px 10px;border-radius:99px}
+/* hud */
+#hud{position:fixed;inset:0;z-index:12;pointer-events:none}
+#hud .tl{position:absolute;bottom:70px;left:14px;font-size:12px;line-height:1.7;background:#000a;padding:10px 12px;border-radius:12px;color:#ddd;pointer-events:auto;max-width:280px}
+#hud .tl kbd{background:#333;border:1px solid #555;border-radius:4px;padding:0 5px;font-size:11px}
+#hud .bar{position:absolute;bottom:14px;left:50%;transform:translateX(-50%);display:flex;gap:8px;flex-wrap:wrap;justify-content:center;pointer-events:auto}
+#hud .bar .btn{background:#000b;border-color:#ffffff33}
+#prompt{position:absolute;left:50%;top:58%;transform:translateX(-50%);background:#000c;border:1px solid #fff4;padding:8px 14px;border-radius:10px;font-size:14px}
+#guide{position:absolute;top:52px;left:50%;transform:translateX(-50%);background:#0a3b2acc;border:1px solid #2fbf71;padding:8px 14px;border-radius:12px;font-size:14px;pointer-events:auto;display:flex;gap:10px;align-items:center}
+#cross{position:absolute;left:50%;top:50%;width:6px;height:6px;margin:-3px;border-radius:50%;background:#fff8}
+#toast{position:fixed;left:50%;bottom:80px;transform:translateX(-50%);background:#111e;border:1px solid #fff3;padding:10px 16px;border-radius:10px;z-index:60;font-size:14px;transition:opacity .3s;pointer-events:none;max-width:90vw;text-align:center}
+#drop{position:fixed;inset:0;z-index:70;background:#e2382d33;border:4px dashed var(--red);display:flex;align-items:center;justify-content:center;font-size:24px;font-weight:800;pointer-events:none}
+#loading{position:fixed;inset:0;z-index:80;background:#000;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;color:#ccc;font-size:14px}
+#loading .spin{width:34px;height:34px;border:3px solid #333;border-top-color:var(--red);border-radius:50%;animation:sp 1s linear infinite}
+@keyframes sp{to{transform:rotate(360deg)}}
+#info{position:fixed;inset:0;z-index:50;background:#000b;display:flex;align-items:center;justify-content:center;padding:16px}
+#info .card{max-width:720px;max-height:86vh;overflow:auto;font-size:13px;line-height:1.7}
+#info table{border-collapse:collapse;width:100%}
+#info td{border-bottom:1px solid #2a2c33;padding:5px 6px;vertical-align:top}
+.tag{font-size:11px;border-radius:6px;padding:1px 6px;white-space:nowrap}
+.tag.ok{background:#1d4d33;color:#9ef0c0}.tag.est{background:#4d3a14;color:#ffd28a}
+</style>
+<script type="importmap">
+{"imports":{
+  "three":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/webgpu":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.webgpu.js",
+  "three/tsl":"https://cdn.jsdelivr.net/npm/three@0.187.0/build/three.tsl.js",
+  "three/addons/":"https://cdn.jsdelivr.net/npm/three@0.187.0/examples/jsm/",
+  "@dimforge/rapier3d-compat":"https://cdn.jsdelivr.net/npm/@dimforge/rapier3d-compat@0.21.0/dist/rapier.mjs"
+}}
+</script>
+</head>
+<body>
+<canvas id="gl"></canvas>
+
+<div id="loading"><div class="spin"></div><div id="loadmsg">3D 엔진과 물리 엔진을 불러오는 중…</div></div>
+
+<div id="topbar">
+  <div class="brand">🎬 <span>용산 <b>IMAX</b> 체험관</span><span class="badge">비공식</span></div>
+  <span class="badge" id="rbadge">렌더러 확인 중</span>
+  <div class="sp"></div>
+  <button class="btn sm" id="btnSwitch">WebGL로 보기</button>
+  <button class="btn sm" id="btnInfo">치수·출처</button>
+  <button class="btn sm hidden" id="btnHome">처음으로</button>
+</div>
+
+<section id="home" class="hidden">
+  <div class="facts">
+    <span>스크린 31 × 22.4 m</span><span>A~P열 624석</span><span>IMAX LASER</span>
+    <span class="est">열 간격·단 높이 등은 추정</span>
+  </div>
+  <h1>용산 IMAX관,<br>예매부터 관람까지</h1>
+  <p class="lead">지금 이 관에서 상영·예매 중인 영화를 고르고, 좌석에서 보이는 화면을 3D로 미리 본 뒤, 입구에서 내 자리까지 걸어가 앉아 보세요. 내 사진이나 영상을 스크린에 틀 수도 있어요.</p>
+  <div class="row">
+    <button class="btn primary" id="btnBook">예매하기</button>
+    <button class="btn" id="btnTour">상영관 둘러보기</button>
+  </div>
+  <p class="disc">CGV와 관련 없는 개인 제작 체험 페이지입니다. 실제 예매·결제가 되지 않으며 가격은 예시입니다. 상영 영화·시간표·남은 좌석은 <span id="checkedAt"></span> CGV 공식 예매 페이지에서 확인한 값이고, 그 뒤 바뀌었을 수 있습니다. 포스터는 CGV 공식 이미지 주소를 그대로 불러옵니다.</p>
+</section>
+
+<section id="booking" class="hidden">
+  <div class="bk">
+    <div class="bk-head" id="steps"></div>
+    <div class="bk-body" id="bkBody"></div>
+    <div class="bk-foot"><div class="sum" id="bkSum"></div><button class="btn" id="bkPrev">이전</button><button class="btn primary" id="bkNext">다음</button></div>
+  </div>
+</section>
+
+<section id="preview" class="hidden">
+  <div class="pv-top"><button class="btn" id="pvBack">← 지도로 돌아가기</button><button class="btn" id="pvCmp">다른 좌석과 비교</button></div>
+  <div class="pv-hint">드래그로 둘러보기</div>
+  <div class="pv-split hidden" id="pvSplit"></div>
+  <div class="pane" id="pane0" style="left:14px"></div>
+  <div class="pane hidden" id="pane1" style="right:14px"></div>
+</section>
+
+<section id="hud" class="hidden">
+  <div class="tl" id="help"><b>걷기</b> <kbd>W</kbd><kbd>A</kbd><kbd>S</kbd><kbd>D</kbd> · 달리기 <kbd>Shift</kbd><br>둘러보기: 화면 드래그<br>빈자리 앞에서 <kbd>E</kbd> 앉기<br>이미지·영상을 끌어다 놓으면 스크린에 상영</div>
+  <div id="guide" class="hidden"><span id="guideTxt"></span><button class="btn sm" id="btnManual">직접 걷기</button><button class="btn sm" id="btnSkip">바로 앉기</button></div>
+  <div id="cross"></div>
+  <div id="prompt" class="hidden"></div>
+  <div class="bar">
+    <button class="btn hidden" id="btnStand">일어나기</button>
+    <button class="btn" id="btnUpload">스크린에 파일 틀기</button>
+    <button class="btn hidden" id="btnSound">소리 켜기</button>
+    <button class="btn hidden" id="btnRestore">원래 화면으로</button>
+    <button class="btn hidden" id="btnTicket">내 티켓</button>
+  </div>
+</section>
+
+<div id="info" class="hidden"><div class="card" id="infoCard"></div></div>
+<div id="drop" class="hidden">여기에 놓으면 스크린에 바로 나와요</div>
+<div id="toast" style="opacity:0"></div>
+<input type="file" id="file" accept="image/*,video/*" class="hidden">
+
+<script>
+addEventListener('error', e => { const m = document.getElementById('loadmsg'); if (m && !document.getElementById('loading').classList.contains('hidden')) m.textContent = '불러오기 오류: ' + (e.message || e.error); });
+addEventListener('unhandledrejection', e => { const m = document.getElementById('loadmsg'); if (m && !document.getElementById('loading').classList.contains('hidden')) m.textContent = '불러오기 오류: ' + (e.reason && e.reason.message || e.reason); });
+</script>
+<script type="module">
+import * as THREE from 'three/webgpu';
+import { pass } from 'three/tsl';
+import { bloom } from 'three/addons/tsl/display/BloomNode.js';
+import { RectAreaLightTexturesLib } from 'three/addons/lights/RectAreaLightTexturesLib.js';
+import { RoundedBoxGeometry } from 'three/addons/geometries/RoundedBoxGeometry.js';
+import { mergeGeometries } from 'three/addons/utils/BufferGeometryUtils.js';
+import * as RAPIER from '@dimforge/rapier3d-compat';
+
+const $ = id => document.getElementById(id);
+const toastEl = $('toast'); let toastT = 0;
+function toast(msg, ms = 2600) { toastEl.textContent = msg; toastEl.style.opacity = 1; clearTimeout(toastT); toastT = setTimeout(() => toastEl.style.opacity = 0, ms); }
+
+/* =====================================================================
+   1. 실제 데이터 (CGV 공식 예매 페이지에서 확인)
+   ===================================================================== */
+const CHECKED_AT = '2026년 12월 6일 11:34 (KST)';
+const POSTER = n => `https://cdn.cgv.co.kr/cgvpomsfilm/Movie/Thumbnail/Poster/030001/${n}/${n}_320.jpg`;
+const MOVIES = [
+  { id: '30001297', title: '호프', en: 'HOPE', age: 15, ageTxt: '15세이상관람가', runtime: 156, format: 'IMAX LASER 2D', note: '수상기념 앵콜 상영' },
+  { id: '30001790', title: '듄: 파트 3', en: 'Dune: Part Three', age: 12, ageTxt: '12세이상관람가', runtime: 150, format: 'IMAX LASER 2D', note: '12월 16일 개봉 · 예매 중' },
+];
+// [상영일, 시작, 종료, 남은 좌석, 영화 id]  — IMAX관(624석) 회차만
+const S_RAW = `20261206 2200 2446 417 30001297
+20261207 2200 2446 453 30001297
+20261208 2200 2446 451 30001297
+20261216 0700 0940 0 30001790|20261216 1005 1245 0 30001790|20261216 1310 1550 3 30001790|20261216 1615 1855 6 30001790|20261216 1920 2200 4 30001790|20261216 2225 2505 4 30001790|20261216 2530 2810 6 30001790
+20261217 0700 0940 5 30001790|20261217 1005 1245 6 30001790|20261217 1310 1550 6 30001790|20261217 1615 1855 7 30001790|20261217 1920 2200 6 30001790|20261217 2225 2505 6 30001790|20261217 2530 2810 8 30001790
+20261218 0700 0940 6 30001790|20261218 1005 1245 6 30001790|20261218 1310 1550 6 30001790|20261218 1615 1855 6 30001790|20261218 1920 2200 6 30001790|20261218 2225 2505 6 30001790|20261218 2530 2810 7 30001790
+20261219 0700 0940 6 30001790|20261219 1005 1245 6 30001790|20261219 1310 1550 4 30001790|20261219 1615 1855 6 30001790|20261219 1920 2200 6 30001790|20261219 2225 2505 6 30001790|20261219 2530 2810 6 30001790
+20261220 0700 0940 4 30001790|20261220 1005 1245 5 30001790|20261220 1310 1550 4 30001790|20261220 1615 1855 6 30001790|20261220 1920 2200 6 30001790|20261220 2225 2505 6 30001790|20261220 2530 2810 9 30001790
+20261221 0700 0940 27 30001790|20261221 1005 1245 19 30001790|20261221 1310 1550 15 30001790|20261221 1615 1855 12 30001790|20261221 2225 2505 27 30001790|20261221 2530 2810 39 30001790
+20261222 0700 0940 28 30001790|20261222 1005 1245 19 30001790|20261222 1310 1550 18 30001790|20261222 2225 2505 21 30001790|20261222 2530 2810 38 30001790`;
+const SESSIONS = S_RAW.split(/[\n|]/).map((l, i) => { const [ymd, st, en, free, mid] = l.trim().split(' '); return { key: ymd + st, ymd, st, en, free: +free, mid, idx: i }; });
+const TOTAL = 624, MAX_PER_BOOKING = 8;
+const PRICES = { adult: 22000, teen: 19000, senior: 12000 }; // 예시 가격
+const hm = t => { let h = +t.slice(0, 2), m = t.slice(2); return `${String(h % 24).padStart(2, '0')}:${m}${h >= 24 ? '(+1)' : ''}`; };
+function sessionDate(s, t) { const y = +s.ymd.slice(0, 4), mo = +s.ymd.slice(4, 6) - 1, d = +s.ymd.slice(6); const h = +t.slice(0, 2), m = +t.slice(2); return new Date(Date.UTC(y, mo, d, h - 9, m)); }
+function saleClosed(s) { return Date.now() > sessionDate(s, s.st).getTime() + 15 * 60000; } // 시작 15분 후 판매 종료 (CGV 데이터의 판매종료 시각과 같음)
+
+/* =====================================================================
+   2. 좌석 배치 (무코 좌석 DB 624석 + 나무위키·관람 후기 교차 확인)
+   ===================================================================== */
+const ROWS = 'ABCDEFGHIJKLMNOP';
+const rng = (a, b) => Array.from({ length: b - a + 1 }, (_, i) => a + i);
+const FtoH = [...rng(3, 14), ...rng(16, 29), ...rng(31, 42)];
+const ROW_SEATS = {
+  A: [...rng(3, 15), 17, 18, 19, 22, 23, 24, ...rng(26, 30), ...rng(31, 43)],
+  B: rng(3, 43), C: rng(3, 43), D: rng(3, 43),
+  E: [...rng(3, 29), ...rng(31, 43)],
+  F: FtoH, G: FtoH, H: FtoH,
+  P: [1, 2, ...rng(3, 8), ...rng(37, 42), 44, 45],
+};
+for (const r of 'IJKLMNO') ROW_SEATS[r] = [1, 2, ...FtoH, 44, 45];
+const GAPS_AFTER = [2, 15, 30, 43]; // 통로가 있는 좌석 번호 사이 (2|3, 15|16, 30|31, 43|44)
+
+// ---- 치수 (확인 / 추정)
+const D = {
+  screenW: 31, screenH: 22.4,       // 확인
+  screenBottom: 0.9,                // 추정
+  seatW: 0.55, aisleW: 1.1,         // 추정
+  pitch: 1.15,                      // 추정 (열 간격)
+  rowA: 5.4,                        // 추정 (스크린 면 ~ A열 앞 끝)
+  hallHalfW: 16.2,                  // 추정
+  ceiling: 25.5,                    // 추정
+  seatDepth: 0.55, seatBackH: 1.0,  // 추정
+  eyeSeated: 1.18,                  // 추정 (앉은 눈높이, 바닥 기준)
+  backWalk: 2.0,                    // 추정
+};
+const riser = i => i === 0 ? 0 : 0.09 + 0.43 * Math.pow(i / 15, 1.7); // 앞쪽 완만 → 뒤쪽 가파름 (추정)
+const TIER_Y = []; { let y = 0; for (let i = 0; i < 16; i++) { y += riser(i); TIER_Y.push(+y.toFixed(3)); } }
+const zFront = i => D.rowA + i * D.pitch, zBack = i => zFront(i) + D.pitch;
+const legZ = i => zFront(i) + (D.pitch - D.seatDepth) / 2;
+const colX0 = c => (c - 1) * D.seatW + GAPS_AFTER.filter(a => c > a).length * D.aisleW;
+const colX = c => colX0(c) - colX0(23);
+const SCREEN_C = new THREE.Vector3(0, D.screenBottom + D.screenH / 2, 0);
+const BACK_Z = zBack(15) + D.backWalk;
+
+const SEATS = []; const SEAT_BY_ID = {};
+ROWS.split('').forEach((r, ri) => {
+  for (const n of ROW_SEATS[r]) {
+    const s = { id: r + n, row: r, ri, num: n, x: colX(n), y: TIER_Y[ri], z: zBack(ri) - 0.3, i: SEATS.length };
+    s.eye = new THREE.Vector3(s.x, s.y + D.eyeSeated, zBack(ri) - 0.34);
+    s.stand = new THREE.Vector3(s.x, s.y, legZ(ri));
+    SEATS.push(s); SEAT_BY_ID[s.id] = s;
+  }
+});
+console.assert(SEATS.length === 624, 'seat count', SEATS.length);
+// 열마다 붙어 있는 좌석 묶음 (통로·빈 번호에서 끊김)
+const RUNS = ROWS.split('').map(r => { const out = []; let cur = null; for (const n of ROW_SEATS[r]) { if (cur && n === cur.b + 1 && !GAPS_AFTER.includes(cur.b)) cur.b = n; else { cur = { a: n, b: n }; out.push(cur); } } return out; });
+const runX = run => [colX(run.a) - D.seatW / 2, colX(run.b) + D.seatW / 2];
+// 세로 통로 중심 (벽쪽 통로 + 통로 4개)
+const LANES = [-D.hallHalfW + 0.75, (colX(2) + colX(3)) / 2, (colX(15) + colX(16)) / 2, (colX(30) + colX(31)) / 2, (colX(43) + colX(44)) / 2, D.hallHalfW - 0.75];
+const DOOR = { z0: 2.6, z1: 4.4, zc: 3.5 }; // 앞쪽 양옆 출입구 (관람객 증언 기준, 정확한 위치는 추정)
+const SPAWN = new THREE.Vector3(-D.hallHalfW - 2.2, 0, DOOR.zc);
+
+/* =====================================================================
+   3. 렌더러: WebGPU → 안 되면 WebGL2
+   ===================================================================== */
+const params = new URLSearchParams(location.search);
+const wantWebGL = params.get('renderer') === 'webgl';
+const canvas = $('gl');
+let renderer;
+try {
+  renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: wantWebGL });
+  await renderer.init();
+} catch (e) {
+  console.warn('WebGPU 초기화 실패, WebGL로 전환', e);
+  renderer = new THREE.WebGPURenderer({ canvas, antialias: true, forceWebGL: true });
+  await renderer.init();
+}
+const BACKEND = renderer.backend.isWebGPUBackend ? 'WebGPU' : 'WebGL';
+$('rbadge').textContent = '렌더러: ' + BACKEND + (BACKEND === 'WebGL' && !wantWebGL ? ' (자동 전환)' : '');
+$('btnSwitch').textContent = BACKEND === 'WebGPU' ? 'WebGL로 보기' : 'WebGPU로 보기';
+$('btnSwitch').onclick = () => { const u = new URL(location.href); if (BACKEND === 'WebGPU') u.searchParams.set('renderer', 'webgl'); else u.searchParams.delete('renderer'); location.href = u.toString(); };
+renderer.setPixelRatio(Math.min(devicePixelRatio, 1.75));
+renderer.setSize(innerWidth, innerHeight);
+renderer.toneMapping = THREE.ACESFilmicToneMapping;
+renderer.toneMappingExposure = 1.05;
+THREE.RectAreaLightNode.setLTC(RectAreaLightTexturesLib.init());
+
+const scene = new THREE.Scene();
+scene.background = new THREE.Color(0x020203);
+const camera = new THREE.PerspectiveCamera(70, innerWidth / innerHeight, 0.05, 200);
+const pvCams = [new THREE.PerspectiveCamera(72, 1, 0.05, 200), new THREE.PerspectiveCamera(72, 1, 0.05, 200)];
+
+const pipeline = new THREE.RenderPipeline(renderer);
+const scenePass = pass(scene, camera);
+const scenePassColor = scenePass.getTextureNode('output');
+const bloomPass = bloom(scenePassColor, 0.55, 0.45, 0.9);
+pipeline.outputNode = scenePassColor.add(bloomPass);
+
+/* =====================================================================
+   4. 절차적 질감 (카펫, 좌석 천, 벽 흡음재)
+   ===================================================================== */
+function canvasTex(size, draw, { repeat = [1, 1], srgb = true } = {}) {
+  const c = document.createElement('canvas'); c.width = c.height = size; const g = c.getContext('2d'); draw(g, size);
+  const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; t.repeat.set(...repeat); t.anisotropy = 8;
+  if (srgb) t.colorSpace = THREE.SRGBColorSpace; return { tex: t, canvas: c };
+}
+function normalFromHeight(src, strength = 2) {
+  const s = src.width, g = src.getContext('2d'), d = g.getImageData(0, 0, s, s).data;
+  const c = document.createElement('canvas'); c.width = c.height = s; const o = c.getContext('2d'); const img = o.createImageData(s, s);
+  const h = (x, y) => d[(((y + s) % s) * s + ((x + s) % s)) * 4] / 255;
+  for (let y = 0; y < s; y++) for (let x = 0; x < s; x++) {
+    const dx = (h(x + 1, y) - h(x - 1, y)) * strength, dy = (h(x, y + 1) - h(x, y - 1)) * strength;
+    const l = Math.hypot(dx, dy, 1), i = (y * s + x) * 4;
+    img.data[i] = (-dx / l * .5 + .5) * 255; img.data[i + 1] = (-dy / l * .5 + .5) * 255; img.data[i + 2] = (1 / l * .5 + .5) * 255; img.data[i + 3] = 255;
+  }
+  o.putImageData(img, 0, 0); const t = new THREE.CanvasTexture(c); t.wrapS = t.wrapT = THREE.RepeatWrapping; return t;
+}
+const rnd = (() => { let a = 1234567; return () => { a |= 0; a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; })();
+function noiseFill(g, s, base, amp, n = 9000, size = 2) { g.fillStyle = base; g.fillRect(0, 0, s, s); for (let i = 0; i < n; i++) { const v = (rnd() - .5) * amp; g.fillStyle = v > 0 ? `rgba(255,255,255,${v})` : `rgba(0,0,0,${-v})`; g.fillRect(rnd() * s, rnd() * s, size, size); } }
+// 카펫: 짙은 남색 바탕 + 루프 파일 + 은은한 무늬
+const carpetH = canvasTex(256, (g, s) => { noiseFill(g, s, '#808080', .5, 30000, 1); for (let y = 0; y < s; y += 4) for (let x = (y / 4) % 2 * 2; x < s; x += 4) { g.fillStyle = 'rgba(255,255,255,.12)'; g.fillRect(x, y, 2, 2); } }, { srgb: false });
+const carpet = canvasTex(256, (g, s) => {
+  noiseFill(g, s, '#1a1d2b', .16, 26000, 1);
+  g.strokeStyle = 'rgba(120,40,50,.35)'; g.lineWidth = 2;
+  for (let i = 0; i < 4; i++) { g.beginPath(); g.moveTo(0, i * 64 + 32); for (let x = 0; x <= s; x += 16) g.lineTo(x, i * 64 + 32 + Math.sin(x / 20) * 10); g.stroke(); }
+}, { repeat: [1, 1] });
+const carpetN = normalFromHeight(carpetH.canvas, 3);
+const fabricH = canvasTex(128, (g, s) => { g.fillStyle = '#808080'; g.fillRect(0, 0, s, s); for (let y = 0; y < s; y += 2) { g.fillStyle = y % 4 ? 'rgba(255,255,255,.25)' : 'rgba(0,0,0,.25)'; g.fillRect(0, y, s, 1); } for (let x = 0; x < s; x += 2) { g.fillStyle = 'rgba(0,0,0,.18)'; g.fillRect(x, 0, 1, s); } }, { srgb: false });
+const fabric = canvasTex(128, (g, s) => { noiseFill(g, s, '#5b1a22', .14, 5000, 1); for (let y = 0; y < s; y += 2) { g.fillStyle = 'rgba(0,0,0,.12)'; g.fillRect(0, y, s, 1); } });
+const fabricN = normalFromHeight(fabricH.canvas, 2.5);
+const panel = canvasTex(256, (g, s) => { noiseFill(g, s, '#1b1c22', .08, 8000, 2); for (let x = 0; x < s; x += 32) { g.fillStyle = '#0c0c10'; g.fillRect(x, 0, 3, s); g.fillStyle = 'rgba(255,255,255,.04)'; g.fillRect(x + 3, 0, 2, s); } });
+
+function uvScale(geo, sx, sy) { const uv = geo.attributes.uv; for (let i = 0; i < uv.count; i++) uv.setXY(i, uv.getX(i) * sx, uv.getY(i) * sy); return geo; }
+const M = {
+  carpet: new THREE.MeshStandardMaterial({ map: carpet.tex, normalMap: carpetN, normalScale: new THREE.Vector2(.6, .6), roughness: .96, color: 0xffffff }),
+  riser: new THREE.MeshStandardMaterial({ color: 0x0d0e12, roughness: .9 }),
+  wall: new THREE.MeshStandardMaterial({ map: panel.tex, roughness: .95 }),
+  ceiling: new THREE.MeshStandardMaterial({ color: 0x07070a, roughness: 1 }),
+  black: new THREE.MeshStandardMaterial({ color: 0x050506, roughness: 1 }),
+  fabric: new THREE.MeshStandardMaterial({ map: fabric.tex, normalMap: fabricN, roughness: .88 }),
+  plastic: new THREE.MeshStandardMaterial({ color: 0x18181c, roughness: .55, metalness: .1 }),
+  led: new THREE.MeshStandardMaterial({ color: 0x000000, emissive: 0xffb45c, emissiveIntensity: 3.5 }),
+  sconce: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xffc890, emissiveIntensity: 3 }),
+  down: new THREE.MeshStandardMaterial({ color: 0x111111, emissive: 0xfff0dc, emissiveIntensity: 2.5 }),
+  exit: new THREE.MeshBasicMaterial({ color: 0x23e06b }),
+  guide: new THREE.MeshBasicMaterial({ color: 0x4dffa6, transparent: true, opacity: .9, side: THREE.DoubleSide, depthWrite: false }),
+};
+M.carpet.map.repeat.set(1, 1);
+
+/* =====================================================================
+   5. 상영관 만들기
+   ===================================================================== */
+const W = D.hallHalfW;
+const carpetGeos = [], riserGeos = [], stepGeos = [], ledGeos = [];
+function plane(w, h, sx, sy) { return uvScale(new THREE.PlaneGeometry(w, h), sx, sy); }
+// 앞쪽 바닥 (스크린~A열) + 출입구 쪽 전실
+{ const g = plane(2 * W, D.rowA, 2 * W / 1.2, D.rowA / 1.2); g.rotateX(-Math.PI / 2); g.translate(0, 0, D.rowA / 2); carpetGeos.push(g); }
+for (const sgn of [-1, 1]) { const g = plane(3, DOOR.z1 - DOOR.z0 + 1.2, 2.5, 2); g.rotateX(-Math.PI / 2); g.translate(sgn * (W + 1.5), 0, DOOR.zc); carpetGeos.push(g); }
+// 계단식 단 (각 열의 바닥)
+for (let i = 0; i < 16; i++) {
+  const y = TIER_Y[i], depth = i === 15 ? D.pitch + D.backWalk : D.pitch;
+  const g = plane(2 * W, depth, 2 * W / 1.2, depth / 1.2); g.rotateX(-Math.PI / 2); g.translate(0, y, zFront(i) + depth / 2); carpetGeos.push(g);
+  if (i > 0) { const r = y - TIER_Y[i - 1]; const rg = new THREE.PlaneGeometry(2 * W, r); rg.translate(0, TIER_Y[i - 1] + r / 2, zFront(i)); riserGeos.push(rg); }
+}
+// 통로의 중간 계단 (한 칸 0.25m 이하) — 좌석 묶음이 없는 x 구간에만
+function freeIntervals(rowsIdx) {
+  const occ = []; for (const ri of rowsIdx) for (const run of RUNS[ri]) occ.push(runX(run));
+  occ.sort((a, b) => a[0] - b[0]); const out = []; let x = -W;
+  for (const [a, b] of occ) { if (a - 0.02 > x) out.push([x, a - 0.02]); x = Math.max(x, b + 0.02); }
+  if (x < W) out.push([x, W]); return out.filter(([a, b]) => b - a > 0.5);
+}
+const STEP_BOXES = []; // 물리용 {x0,x1,y,z0,z1}
+const STEP_DEPTH = 0.27;
+for (let i = 1; i < 16; i++) {
+  const R = TIER_Y[i] - TIER_Y[i - 1], n = Math.ceil(R / 0.24);
+  const lanes = freeIntervals([i - 1, i]);
+  for (const [x0, x1] of lanes) {
+    for (let k = 1; k < n; k++) {
+      const y = TIER_Y[i - 1] + R * k / n, z1 = zFront(i) - (n - 1 - k) * STEP_DEPTH, z0 = z1 - STEP_DEPTH;
+      STEP_BOXES.push({ x0, x1, y, z0, z1, base: TIER_Y[i - 1] });
+      const g = uvScale(new THREE.BoxGeometry(x1 - x0, y - TIER_Y[i - 1], z1 - z0), (x1 - x0) / 1.2, .3); g.translate((x0 + x1) / 2, (y + TIER_Y[i - 1]) / 2, (z0 + z1) / 2); stepGeos.push(g);
+    }
+    // 계단 코 LED (단마다, 통로 양 끝)
+    for (let k = 0; k < n; k++) {
+      const y = TIER_Y[i - 1] + R * (k + 1) / n, z = zFront(i) - (n - 1 - k) * STEP_DEPTH;
+      for (const xx of [x0 + 0.12, x1 - 0.12]) { const g = new THREE.BoxGeometry(0.16, 0.025, 0.02); g.translate(xx, y - 0.03, z + 0.012); ledGeos.push(g); }
+    }
+  }
+}
+const add = (geo, mat) => { const m = new THREE.Mesh(geo, mat); scene.add(m); return m; };
+add(mergeGeometries(carpetGeos), M.carpet);
+add(mergeGeometries(riserGeos), M.riser);
+add(mergeGeometries(stepGeos), M.carpet);
+add(mergeGeometries(ledGeos), M.led);
+
+// 벽·천장
+{
+  const sideH = D.ceiling, len = BACK_Z;
+  for (const sgn of [-1, 1]) {
+    // 출입구 구멍을 남기고 벽을 세 조각으로
+    const parts = [[0, DOOR.z0, 0, sideH], [DOOR.z1, len, 0, sideH], [DOOR.z0, DOOR.z1, 2.6, sideH]];
+    for (const [z0, z1, y0, y1] of parts) { const g = plane(z1 - z0, y1 - y0, (z1 - z0) / 2, (y1 - y0) / 2); g.rotateY(-sgn * Math.PI / 2); g.translate(sgn * W, (y0 + y1) / 2, (z0 + z1) / 2); add(g, M.wall); }
+    // 전실 (빛 차단 통로)
+    const vz0 = DOOR.z0 - 0.6, vz1 = DOOR.z1 + 0.6;
+    { const g = new THREE.BoxGeometry(3, 3, vz1 - vz0); g.translate(sgn * (W + 1.5), 1.5, DOOR.zc); const m = add(g, M.wall); m.material = M.wall.clone(); m.material.side = THREE.BackSide; }
+    // 비상구 표시
+    const ex = makeLabel('비상구  EXIT', 512, 128, '#23e06b', '#062', 64); const em = new THREE.Mesh(new THREE.PlaneGeometry(1, .25), ex); em.position.set(sgn * (W - 0.02), 2.9, DOOR.zc); em.rotation.y = -sgn * Math.PI / 2; scene.add(em);
+    // 벽등 (벽면 세로 조명)
+    for (let k = 0; k < 7; k++) {
+      const z = 7 + k * 3.4; const ti = Math.max(0, Math.min(15, Math.floor((z - D.rowA) / D.pitch))); const y = (z < D.rowA ? 0 : TIER_Y[ti]) + 3.2;
+      const g = new THREE.BoxGeometry(0.06, 1.1, 0.18); const m = add(g, M.sconce); m.position.set(sgn * (W - 0.05), y, z);
+      const hood = add(new THREE.BoxGeometry(0.16, 1.2, 0.3), M.plastic); hood.position.set(sgn * (W - 0.12), y, z); hood.scale.set(.5, 1, 1);
+    }
+  }
+  const back = plane(2 * W, sideH, W, sideH / 2); back.rotateY(Math.PI); back.translate(0, sideH / 2, BACK_Z); add(back, M.wall);
+  const front = plane(2 * W, sideH, W, sideH / 2); front.translate(0, sideH / 2, -0.4); add(front, M.black);
+  const ceil = plane(2 * W, BACK_Z + 0.4, 1, 1); ceil.rotateX(Math.PI / 2); ceil.translate(0, sideH, BACK_Z / 2 - 0.2); add(ceil, M.ceiling);
+  // 천장 다운라이트
+  const dl = []; for (let z = 4; z < BACK_Z; z += 4) for (let x = -12; x <= 12; x += 6) { const g = new THREE.CylinderGeometry(.18, .18, .04, 16); g.translate(x, sideH - 0.02, z); dl.push(g); }
+  add(mergeGeometries(dl), M.down);
+  // 영사실 창 (P열 위, 블로그 증언 기준 — 추정)
+  const win = new THREE.Mesh(new THREE.PlaneGeometry(4, 1.4), new THREE.MeshStandardMaterial({ color: 0x050608, emissive: 0x223044, emissiveIntensity: .6, roughness: .2 }));
+  win.position.set(0, TIER_Y[15] + 8.5, BACK_Z - 0.02); win.rotation.y = Math.PI; scene.add(win);
+  const lens = new THREE.Mesh(new THREE.CircleGeometry(.16, 24), new THREE.MeshBasicMaterial({ color: 0xffffff })); lens.position.set(0.9, TIER_Y[15] + 8.4, BACK_Z - 0.05); lens.rotation.y = Math.PI; scene.add(lens);
+}
+function makeLabel(text, w, h, color, bg, size) {
+  const c = document.createElement('canvas'); c.width = w; c.height = h; const g = c.getContext('2d');
+  g.fillStyle = bg; g.fillRect(0, 0, w, h); g.fillStyle = color; g.font = `800 ${size}px sans-serif`; g.textAlign = 'center'; g.textBaseline = 'middle'; g.fillText(text, w / 2, h / 2);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; return new THREE.MeshBasicMaterial({ map: t, transparent: bg === 'transparent' });
+}
+// 열 표시 (통로 쪽 좌석 끝)
+{
+  const geos = {};
+  ROWS.split('').forEach((r, ri) => {
+    const mat = makeLabel(r, 64, 64, '#ffcf8a', 'transparent', 48);
+    for (const run of RUNS[ri]) for (const [c, side] of [[run.a, -1], [run.b, 1]]) {
+      const m = new THREE.Mesh(new THREE.PlaneGeometry(.16, .16), mat); m.position.set(colX(c) + side * (D.seatW / 2 + .01), TIER_Y[ri] + .78, zBack(ri) - .42); m.rotation.y = side * Math.PI / 2; scene.add(m);
+    }
+  });
+}
+
+/* ---- 좌석 (인스턴스) */
+const seatParts = [
+  { geo: new RoundedBoxGeometry(.48, .13, .5, 3, .05), mat: M.fabric, off: [0, .46, -.02], rot: -.05 },  // 방석
+  { geo: new RoundedBoxGeometry(.5, .66, .1, 3, .04), mat: M.fabric, off: [0, .86, .2], rot: -.16 },    // 등받이
+  { geo: new RoundedBoxGeometry(.5, .2, .06, 2, .02), mat: M.plastic, off: [0, .3, .23], rot: 0 },      // 다리 판
+];
+const seatMeshes = seatParts.map(p => { const m = new THREE.InstancedMesh(p.geo, p.mat, SEATS.length); scene.add(m); return m; });
+{
+  const o = new THREE.Object3D();
+  SEATS.forEach((s, i) => seatParts.forEach((p, k) => { o.position.set(s.x + p.off[0], s.y + p.off[1], s.z + p.off[2]); o.rotation.set(p.rot, 0, 0); o.updateMatrix(); seatMeshes[k].setMatrixAt(i, o.matrix); }));
+  // 팔걸이 (묶음 양 끝 + 좌석 사이)
+  const arms = []; ROWS.split('').forEach((r, ri) => { for (const run of RUNS[ri]) for (let c = run.a; c <= run.b + 1; c++) arms.push([colX(c) - D.seatW / 2, ri]); });
+  const am = new THREE.InstancedMesh(new RoundedBoxGeometry(.06, .08, .5, 2, .02), M.plastic, arms.length);
+  const am2 = new THREE.InstancedMesh(new THREE.BoxGeometry(.04, .58, .06), M.plastic, arms.length);
+  arms.forEach(([x, ri], i) => { o.rotation.set(0, 0, 0); o.position.set(x, TIER_Y[ri] + .66, zBack(ri) - .32); o.updateMatrix(); am.setMatrixAt(i, o.matrix); o.position.set(x, TIER_Y[ri] + .33, zBack(ri) - .3); o.updateMatrix(); am2.setMatrixAt(i, o.matrix); });
+  scene.add(am, am2);
+}
+
+/* ---- 관객 (팔린 자리) */
+const personBody = new THREE.InstancedMesh(new THREE.CapsuleGeometry(.19, .4, 6, 12), new THREE.MeshStandardMaterial({ roughness: .9 }), SEATS.length);
+const personHead = new THREE.InstancedMesh(new THREE.SphereGeometry(.105, 16, 12), new THREE.MeshStandardMaterial({ roughness: .7 }), SEATS.length);
+const personLegs = new THREE.InstancedMesh(new RoundedBoxGeometry(.36, .14, .5, 2, .05), new THREE.MeshStandardMaterial({ color: 0x1d2230, roughness: .9 }), SEATS.length);
+scene.add(personBody, personHead, personLegs);
+const CLOTH = [0x2b2f3a, 0x5a2b2b, 0x1f3b4d, 0x3d3d3d, 0x6b5b4b, 0x24402f, 0x9a9a9a, 0x14161c, 0x48325e];
+const SKIN = [0xe0b394, 0xc99a7a, 0xf0c8a8, 0xa87458];
+function rebuildPeople(occupied) {
+  const o = new THREE.Object3D(); let n = 0; const c = new THREE.Color();
+  for (const s of SEATS) {
+    if (!occupied.has(s.id)) continue;
+    const h = (s.i * 2654435761 >>> 0) / 4294967296; const sc = .92 + h * .14;
+    o.rotation.set(-.15, 0, 0); o.scale.set(1.1, sc, .75); o.position.set(s.x, s.y + .82 * sc, s.z + .06); o.updateMatrix(); personBody.setMatrixAt(n, o.matrix); personBody.setColorAt(n, c.setHex(CLOTH[(s.i * 7) % CLOTH.length]));
+    o.rotation.set(0, 0, 0); o.scale.set(1, 1.1, 1); o.position.set(s.x, s.y + (1.13 + .1 * sc), s.z + .0); o.updateMatrix(); personHead.setMatrixAt(n, o.matrix); personHead.setColorAt(n, c.setHex(h < .7 ? 0x15110f : SKIN[(s.i * 3) % 4]));
+    o.scale.set(1, 1, 1); o.position.set(s.x, s.y + .5, s.z - .3); o.updateMatrix(); personLegs.setMatrixAt(n, o.matrix);
+    n++;
+  }
+  for (const m of [personBody, personHead, personLegs]) { m.count = n; m.instanceMatrix.needsUpdate = true; if (m.instanceColor) m.instanceColor.needsUpdate = true; }
+}
+
+/* ---- 스크린 */
+const screenGroup = new THREE.Group(); scene.add(screenGroup);
+const masking = new THREE.Mesh(new THREE.PlaneGeometry(D.screenW + 1.2, D.screenH + 1.2), new THREE.MeshStandardMaterial({ color: 0x020202, roughness: 1 }));
+masking.position.set(0, SCREEN_C.y, -0.05); screenGroup.add(masking);
+const screenBase = new THREE.Mesh(new THREE.PlaneGeometry(D.screenW, D.screenH), new THREE.MeshStandardMaterial({ color: 0x6d7077, roughness: .95 }));
+screenBase.position.set(0, SCREEN_C.y, -0.03); screenGroup.add(screenBase);
+const showCanvas = document.createElement('canvas'); showCanvas.width = 1280; showCanvas.height = 925; const sg = showCanvas.getContext('2d');
+const showTex = new THREE.CanvasTexture(showCanvas); showTex.colorSpace = THREE.SRGBColorSpace;
+const screenMat = new THREE.MeshBasicMaterial({ map: showTex, color: 0xffffff });
+const screenMesh = new THREE.Mesh(new THREE.PlaneGeometry(1, 1), screenMat); screenMesh.position.set(0, SCREEN_C.y, 0); screenGroup.add(screenMesh);
+function fitScreen(aspect) { let w = D.screenW, h = w / aspect; if (h > D.screenH) { h = D.screenH; w = h * aspect; } screenMesh.scale.set(w, h, 1); screenMesh.position.y = SCREEN_C.y; screenLight.width = w; screenLight.height = h; }
+// 스크린 빛이 객석을 비춤 (면광원)
+const screenLight = new THREE.RectAreaLight(0xffffff, 2, D.screenW, D.screenH);
+screenLight.position.set(0, SCREEN_C.y, 0.2); screenLight.lookAt(0, SCREEN_C.y, 30); scene.add(screenLight);
+// 영사기 빛줄기
+const lensPos = new THREE.Vector3(0.9, TIER_Y[15] + 8.4, BACK_Z - 0.1);
+const beamGrad = canvasTex(64, (g, s) => { const gr = g.createLinearGradient(0, 0, 0, s); gr.addColorStop(0, '#fff'); gr.addColorStop(.35, '#555'); gr.addColorStop(1, '#000'); g.fillStyle = gr; g.fillRect(0, 0, s, s); }, { srgb: false });
+const beamMat = new THREE.MeshBasicMaterial({ color: 0xbfd0ff, alphaMap: beamGrad.tex, transparent: true, opacity: .08, blending: THREE.AdditiveBlending, depthWrite: false, side: THREE.DoubleSide });
+const beamGeo = new THREE.BufferGeometry(); const beam = new THREE.Mesh(beamGeo, beamMat); scene.add(beam);
+function rebuildBeam() {
+  const w = screenMesh.scale.x / 2, h = screenMesh.scale.y / 2, cy = screenMesh.position.y;
+  const C = [[-w, cy - h], [w, cy - h], [w, cy + h], [-w, cy + h]]; const pos = [], uv = [];
+  for (let k = 0; k < 4; k++) { const a = C[k], b = C[(k + 1) % 4]; pos.push(lensPos.x, lensPos.y, lensPos.z, a[0], a[1], 0.02, b[0], b[1], 0.02); uv.push(.5, 1, 0, 0, 1, 0); }
+  beamGeo.setAttribute('position', new THREE.Float32BufferAttribute(pos, 3)); beamGeo.setAttribute('uv', new THREE.Float32BufferAttribute(uv, 2)); beamGeo.computeBoundingSphere();
+}
+fitScreen(D.screenW / D.screenH); rebuildBeam();
+
+/* ---- 조명 */
+const hemi = new THREE.HemisphereLight(0xd8dcff, 0x1a1410, 0.5); scene.add(hemi);
+const sconceLights = [];
+for (const sgn of [-1, 1]) for (const z of [9, 17, 25]) { const ti = Math.min(15, Math.floor((z - D.rowA) / D.pitch)); const l = new THREE.PointLight(0xffc890, 14, 16, 1.6); l.position.set(sgn * (W - 1), TIER_Y[ti] + 3.4, z); scene.add(l); sconceLights.push(l); }
+const houseSpot = new THREE.PointLight(0xfff2e0, 60, 40, 1.4); houseSpot.position.set(0, D.ceiling - 2, 16); scene.add(houseSpot);
+
+/* ---- 길 안내 화살표 */
+const chevGeo = new THREE.ShapeGeometry(new THREE.Shape([new THREE.Vector2(-.18, -.1), new THREE.Vector2(0, .12), new THREE.Vector2(.18, -.1), new THREE.Vector2(.1, -.1), new THREE.Vector2(0, .02), new THREE.Vector2(-.1, -.1)]));
+chevGeo.rotateX(-Math.PI / 2);
+const chevrons = new THREE.InstancedMesh(chevGeo, M.guide, 400); chevrons.count = 0; scene.add(chevrons);
+
+/* =====================================================================
+   6. 물리 (Rapier): 바닥·계단·좌석·벽 충돌 + 캐릭터 컨트롤러
+   ===================================================================== */
+$('loadmsg').textContent = '물리 엔진(Rapier) 준비 중…';
+await RAPIER.init();
+const world = new RAPIER.World({ x: 0, y: -9.81, z: 0 });
+function box(x0, x1, y0, y1, z0, z1) { world.createCollider(RAPIER.ColliderDesc.cuboid((x1 - x0) / 2, (y1 - y0) / 2, (z1 - z0) / 2).setTranslation((x0 + x1) / 2, (y0 + y1) / 2, (z0 + z1) / 2)); }
+box(-W - 4, W + 4, -1, 0, -0.4, D.rowA);                                 // 앞쪽 바닥 + 전실
+for (let i = 0; i < 16; i++) box(-W, W, -1, TIER_Y[i], zFront(i), i === 15 ? BACK_Z : zBack(i));
+// 통로 계단: 눈에 보이는 계단 아래에 경사로 충돌체 (걷는 속도와 상관없이 오르내림이 안정적)
+for (let i = 1; i < 16; i++) {
+  const y0 = TIER_Y[i - 1], y1 = TIER_Y[i], R = y1 - y0, run = Math.min(0.6, Math.max(0.3, R / Math.tan(35 * Math.PI / 180))), zB = zFront(i), zA = zB - run;
+  for (const [x0, x1] of freeIntervals([i - 1, i])) world.createCollider(RAPIER.ColliderDesc.convexHull(new Float32Array([x0, y0 - .01, zA, x1, y0 - .01, zA, x0, y0 - .01, zB, x1, y0 - .01, zB, x0, y1, zB, x1, y1, zB])));
+}
+RUNS.forEach((runs, ri) => runs.forEach(run => { const [x0, x1] = runX(run); box(x0, x1, TIER_Y[ri], TIER_Y[ri] + D.seatBackH, zBack(ri) - D.seatDepth, zBack(ri)); }));
+for (const sgn of [-1, 1]) {
+  box(sgn > 0 ? W : -W - 1, sgn > 0 ? W + 1 : -W, -1, 30, -1, DOOR.z0); box(sgn > 0 ? W : -W - 1, sgn > 0 ? W + 1 : -W, -1, 30, DOOR.z1, BACK_Z + 1); box(sgn > 0 ? W : -W - 1, sgn > 0 ? W + 1 : -W, 2.6, 30, DOOR.z0, DOOR.z1);
+  // 전실 벽
+  const xo = sgn * (W + 3); box(Math.min(xo, xo + sgn), Math.max(xo, xo + sgn), -1, 3, DOOR.z0 - 1, DOOR.z1 + 1);
+  box(Math.min(sgn * W, xo), Math.max(sgn * W, xo), -1, 3, DOOR.z0 - 1.6, DOOR.z0 - 0.6); box(Math.min(sgn * W, xo), Math.max(sgn * W, xo), -1, 3, DOOR.z1 + 0.6, DOOR.z1 + 1.6);
+}
+box(-W - 1, W + 1, -1, 30, -1.4, -0.4);       // 스크린 벽
+box(-W - 1, W + 1, -1, 30, BACK_Z, BACK_Z + 1); // 뒷벽
+world.step();
+
+const CAP_HALF = 0.5, CAP_R = 0.2, EYE_ABOVE_CENTER = 0.88;
+const playerCol = world.createCollider(RAPIER.ColliderDesc.capsule(CAP_HALF, CAP_R).setTranslation(SPAWN.x, CAP_HALF + CAP_R + 0.02, SPAWN.z));
+const controller = world.createCharacterController(0.02);
+controller.enableAutostep(0.3, 0.12, false);
+controller.enableSnapToGround(0.35);
+controller.setMaxSlopeClimbAngle(50 * Math.PI / 180);
+controller.setSlideEnabled(true);
+const player = { vy: 0, yaw: Math.PI / 2, pitch: 0, grounded: false };
+function setPlayerFoot(p) { playerCol.setTranslation({ x: p.x, y: p.y + CAP_HALF + CAP_R + 0.02, z: p.z }); player.vy = 0; }
+function playerFoot() { const t = playerCol.translation(); return new THREE.Vector3(t.x, t.y - CAP_HALF - CAP_R - 0.02, t.z); }
+function stepPlayer(dt, mx, mz) {
+  player.vy = player.grounded ? -0.5 : Math.max(player.vy - 9.81 * dt, -20);
+  controller.computeColliderMovement(playerCol, { x: mx, y: player.vy * dt, z: mz });
+  const m = controller.computedMovement(), t = playerCol.translation();
+  playerCol.setTranslation({ x: t.x + m.x, y: t.y + m.y, z: t.z + m.z });
+  player.grounded = controller.computedGrounded();
+}
+
+/* =====================================================================
+   7. 팔린 좌석 (남은 좌석 수에 맞춘 예시 배치 — 실제 위치는 로그인 후에만 보임)
+   ===================================================================== */
+function soldFor(session) {
+  const nSold = TOTAL - session.free; let a = 0; for (const ch of session.key) a = (a * 31 + ch.charCodeAt(0)) | 0;
+  const r = () => { a = a + 0x6D2B79F5 | 0; let t = Math.imul(a ^ a >>> 15, 1 | a); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; };
+  const keyed = SEATS.map(s => { const w = Math.exp(-((s.x / 8) ** 2)) * (0.35 + Math.exp(-(((s.ri - 9) / 4) ** 2))) + 0.02; return [Math.pow(r(), 1 / w), s.id]; });
+  keyed.sort((p, q) => q[0] - p[0]); return new Set(keyed.slice(0, nSold).map(k => k[1]));
+}
+
+/* =====================================================================
+   8. 좌석 시야 수치
+   ===================================================================== */
+function rayHitsSphere(o, d, c, r, maxT) { const ox = o.x - c.x, oy = o.y - c.y, oz = o.z - c.z; const b = ox * d.x + oy * d.y + oz * d.z, cc = ox * ox + oy * oy + oz * oz - r * r, h = b * b - cc; if (h < 0) return false; const t = -b - Math.sqrt(h); return t > 0 && t < maxT; }
+function rayHitsBox(o, d, x0, x1, y0, y1, z0, z1, maxT) { let tmin = 0, tmax = maxT; for (const [oo, dd, a, b] of [[o.x, d.x, x0, x1], [o.y, d.y, y0, y1], [o.z, d.z, z0, z1]]) { if (Math.abs(dd) < 1e-9) { if (oo < a || oo > b) return false; continue; } let t1 = (a - oo) / dd, t2 = (b - oo) / dd; if (t1 > t2) [t1, t2] = [t2, t1]; tmin = Math.max(tmin, t1); tmax = Math.min(tmax, t2); if (tmin > tmax) return false; } return true; }
+function occlusion(seat, occupied) {
+  const E = seat.eye; const obs = [];
+  for (const s of SEATS) { if (s.ri >= seat.ri || s.ri < seat.ri - 4 || !occupied(s)) continue; const head = new THREE.Vector3(s.x, s.y + 1.24, s.z); obs.push([head, .115], [new THREE.Vector3(s.x, s.y + 1.0, s.z + .04), .2]); }
+  const backs = []; for (let ri = Math.max(0, seat.ri - 3); ri < seat.ri; ri++) for (const run of RUNS[ri]) { const [x0, x1] = runX(run); backs.push([x0, x1, TIER_Y[ri], TIER_Y[ri] + D.seatBackH, zBack(ri) - .15, zBack(ri)]); }
+  const NX = 40, NY = 29, sw = screenMesh.scale.x, sh = screenMesh.scale.y; let blocked = 0; const d = new THREE.Vector3(), p = new THREE.Vector3();
+  for (let iy = 0; iy < NY; iy++) for (let ix = 0; ix < NX; ix++) {
+    p.set((ix + .5) / NX * sw - sw / 2, screenMesh.position.y - sh / 2 + (iy + .5) / NY * sh, 0); d.subVectors(p, E); const L = d.length(); d.divideScalar(L);
+    let hit = false; for (const [c, r] of obs) if (rayHitsSphere(E, d, c, r, L)) { hit = true; break; }
+    if (!hit) for (const b of backs) if (rayHitsBox(E, d, ...b, L)) { hit = true; break; }
+    if (hit) blocked++;
+  }
+  return blocked / (NX * NY);
+}
+function seatMetrics(seat, sold) {
+  const E = seat.eye, sw = screenMesh.scale.x, cy = screenMesh.position.y;
+  const dist = E.distanceTo(new THREE.Vector3(0, cy, 0));
+  const up = Math.atan2(cy - E.y, E.z) * 180 / Math.PI;
+  const L = new THREE.Vector3(-sw / 2, cy, 0).sub(E), R = new THREE.Vector3(sw / 2, cy, 0).sub(E);
+  const hAng = L.angleTo(R) * 180 / Math.PI;
+  const full = occlusion(seat, () => true), now = occlusion(seat, s => sold.has(s.id));
+  return { dist, up, hAng, fov: hAng / 120, full, now };
+}
+
+/* =====================================================================
+   9. 스크린 콘텐츠: 기본 화면 / 상영 / 업로드한 파일
+   ===================================================================== */
+const media = { kind: 'idle', img: null, video: null, src: null, aspect: D.screenW / D.screenH, showT: 0 };
+const avg = document.createElement('canvas'); avg.width = avg.height = 4; const ag = avg.getContext('2d', { willReadFrequently: true });
+const lightColor = new THREE.Color(1, 1, 1); let lightLum = .5;
+function drawIdle(t) {
+  const w = showCanvas.width, h = showCanvas.height;
+  const gr = sg.createLinearGradient(0, 0, w, h); gr.addColorStop(0, '#0b1730'); gr.addColorStop(.5, `hsl(${215 + Math.sin(t * .2) * 15},45%,${18 + Math.sin(t * .5) * 3}%)`); gr.addColorStop(1, '#130b1f'); sg.fillStyle = gr; sg.fillRect(0, 0, w, h);
+  sg.fillStyle = 'rgba(255,255,255,.9)'; sg.textAlign = 'center'; sg.font = '800 74px sans-serif'; sg.fillText('용산 IMAX 체험관', w / 2, h / 2 - 30);
+  sg.font = '500 34px sans-serif'; sg.fillStyle = 'rgba(255,255,255,.7)'; sg.fillText('이미지나 영상을 끌어다 놓으면 이 스크린에 바로 나옵니다', w / 2, h / 2 + 40);
+  sg.font = '400 24px sans-serif'; sg.fillText('31 × 22.4 m · 1.43 : 1', w / 2, h / 2 + 90);
+}
+function drawShow(t) { // 본편 대신 보여 주는 추상 영상 (실제 영화 아님)
+  const w = showCanvas.width, h = showCanvas.height; const k = performance.now() / 1000 - media.showT;
+  if (k < 6) { sg.fillStyle = '#000'; sg.fillRect(0, 0, w, h); sg.fillStyle = '#ddd'; sg.textAlign = 'center'; sg.font = '800 260px sans-serif'; sg.fillText(String(5 - Math.floor(k)), w / 2, h / 2 + 90); sg.font = '400 30px sans-serif'; sg.fillText('곧 체험 상영이 시작됩니다 — 실제 영화가 아닌 추상 영상이에요', w / 2, h - 80); return; }
+  const s = (k - 6) * .15; const sky = sg.createLinearGradient(0, 0, 0, h); sky.addColorStop(0, `hsl(${25 + 20 * Math.sin(s)},70%,${30 + 25 * Math.sin(s * .7)}%)`); sky.addColorStop(.6, `hsl(${35 + 10 * Math.sin(s)},80%,${55 + 15 * Math.sin(s * .5)}%)`); sky.addColorStop(1, '#2a1206'); sg.fillStyle = sky; sg.fillRect(0, 0, w, h);
+  sg.fillStyle = 'rgba(255,240,200,.95)'; sg.beginPath(); sg.arc(w * (.3 + .4 * ((s * .1) % 1)), h * (.42 - .1 * Math.sin(s * .3)), 70, 0, 7); sg.fill();
+  for (let l = 0; l < 4; l++) { sg.fillStyle = `rgba(${90 - l * 18},${45 - l * 8},${20 - l * 4},1)`; sg.beginPath(); sg.moveTo(0, h); for (let x = 0; x <= w; x += 20) sg.lineTo(x, h * (.55 + l * .1) + Math.sin(x / (180 - l * 30) + s * (1 + l) + l) * (40 - l * 6)); sg.lineTo(w, h); sg.fill(); }
+}
+function drawMedia() {
+  const w = showCanvas.width, h = showCanvas.height; const src = media.kind === 'video' ? media.video : media.img; if (!src) return;
+  sg.drawImage(src, 0, 0, w, h);
+}
+function setCanvasForAspect(aspect) { const maxW = 1280, maxH = 960; let w = maxW, h = Math.round(w / aspect); if (h > maxH) { h = maxH; w = Math.round(h * aspect); } if (showCanvas.width !== w || showCanvas.height !== h) { showCanvas.width = w; showCanvas.height = h; showTex.dispose(); } }
+let loadSeq = 0;
+async function loadFile(file) {
+  if (!file) return;
+  const isImg = file.type.startsWith('image/'), isVid = file.type.startsWith('video/');
+  if (!isImg && !isVid) { toast('이미지나 영상 파일만 틀 수 있어요'); return; }
+  const my = ++loadSeq, url = URL.createObjectURL(file); let img = null, v = null;
+  try {
+    if (isImg) { img = new Image(); img.src = url; await img.decode(); }
+    else {
+      v = document.createElement('video'); v.src = url; v.loop = true; v.muted = true; v.playsInline = true;
+      await new Promise((res, rej) => { v.onloadedmetadata = res; v.onerror = () => rej(new Error('영상을 열 수 없어요')); });
+    }
+  } catch (e) { URL.revokeObjectURL(url); if (my === loadSeq) toast(isImg ? '이미지를 열 수 없어요' : e.message); return; }
+  if (my !== loadSeq) { if (v) { v.removeAttribute('src'); v.load(); } URL.revokeObjectURL(url); return; } // 더 나중에 고른 파일이 있음
+  if (media.video) { media.video.pause(); media.video.removeAttribute('src'); media.video.load(); media.video = null; }
+  if (media.src) URL.revokeObjectURL(media.src);
+  media.src = url; media.img = img;
+  if (isImg) { media.kind = 'image'; media.aspect = img.naturalWidth / img.naturalHeight; $('btnSound').classList.add('hidden'); }
+  else { media.kind = 'video'; media.video = v; media.aspect = v.videoWidth / v.videoHeight; await v.play().catch(() => {}); $('btnSound').classList.remove('hidden'); $('btnSound').textContent = '소리 켜기'; }
+  setCanvasForAspect(media.aspect); fitScreen(media.aspect); rebuildBeam(); drawMedia(); showTex.needsUpdate = true;
+  $('btnRestore').classList.remove('hidden');
+  toast(`스크린에 상영 중: ${file.name} (${showCanvas.width}×${showCanvas.height}로 줄여 재생)`);
+}
+function restoreScreen() {
+  if (media.video) { media.video.pause(); media.video = null; } if (media.src) { URL.revokeObjectURL(media.src); media.src = null; }
+  media.kind = state.seated ? 'show' : 'idle'; media.img = null; media.aspect = D.screenW / D.screenH;
+  setCanvasForAspect(media.aspect); fitScreen(media.aspect); rebuildBeam(); $('btnRestore').classList.add('hidden'); $('btnSound').classList.add('hidden'); toast('원래 화면으로 되돌렸어요');
+}
+$('btnUpload').onclick = () => $('file').click();
+$('file').onchange = e => { loadFile(e.target.files[0]).catch(er => toast(er.message || '파일을 열 수 없어요')); e.target.value = ''; };
+$('btnRestore').onclick = restoreScreen;
+$('btnSound').onclick = () => { if (!media.video) return; media.video.muted = !media.video.muted; media.video.play().catch(() => {}); $('btnSound').textContent = media.video.muted ? '소리 켜기' : '소리 끄기'; };
+let dragDepth = 0;
+addEventListener('dragenter', e => { if ([...e.dataTransfer.types].includes('Files')) { dragDepth++; $('drop').classList.remove('hidden'); } });
+addEventListener('dragleave', () => { if (--dragDepth <= 0) { dragDepth = 0; $('drop').classList.add('hidden'); } });
+addEventListener('dragover', e => e.preventDefault());
+addEventListener('drop', e => { e.preventDefault(); dragDepth = 0; $('drop').classList.add('hidden'); const f = e.dataTransfer.files[0]; if (f) loadFile(f).catch(er => toast(er.message)); });
+
+/* =====================================================================
+   10. 상태와 화면 전환
+   ===================================================================== */
+const state = {
+  mode: 'home', // home | booking | preview | walk
+  seated: null, auto: null, light: 1, lightTarget: 1,
+  occupied: new Set(), mine: new Set(),
+  bk: { step: 0, movie: null, date: null, session: null, cnt: { adult: 0, teen: 0, senior: 0 }, seats: [], sold: new Set(), pay: null, ticket: null },
+  pv: { seats: [], cmpPick: false, yaw: [0, 0], pitch: [0, 0] },
+};
+const keys = {};
+function showOnly(mode) {
+  state.mode = mode;
+  $('home').classList.toggle('hidden', mode !== 'home');
+  $('booking').classList.toggle('hidden', mode !== 'booking');
+  $('preview').classList.toggle('hidden', mode !== 'preview');
+  $('hud').classList.toggle('hidden', mode !== 'walk');
+  $('btnHome').classList.toggle('hidden', mode === 'home');
+  if (mode !== 'walk' && media.video && !media.video.muted) { media.video.muted = true; $('btnSound').textContent = '소리 켜기'; }
+}
+function resetPreview() { state.pv.cmpPick = false; state.pv.seats = []; state.lightTarget = 1; if (media.kind === 'show') media.kind = 'idle'; }
+let paying = false;
+$('btnHome').onclick = () => { if (paying) return; resetPreview(); stopAuto(); standUp(true); state.lightTarget = 1; if (media.kind === 'show') media.kind = 'idle'; showOnly('home'); };
+const defaultSession = SESSIONS.find(s => s.free > 0 && !saleClosed(s)) || SESSIONS[0];
+function setOccupied(set) { state.occupied = set; rebuildPeople(set); }
+setOccupied(soldFor(defaultSession));
+
+// ---- 둘러보기
+function startWalk(fromEntrance = true) {
+  showOnly('walk'); standUp(true);
+  if (fromEntrance) { setPlayerFoot(SPAWN); player.yaw = -Math.PI / 2; player.pitch = 0; }
+  $('btnTicket').classList.toggle('hidden', !state.bk.ticket);
+}
+$('btnTour').onclick = () => { state.mine = new Set(); setOccupied(soldFor(defaultSession)); state.lightTarget = 1; startWalk(true); toast(`입구에서 시작합니다 · 관객은 ${hm(defaultSession.st)} 회차 판매 수(예시 배치)에 맞췄어요`, 4000); };
+
+// ---- 앉기 / 일어나기
+function nearestSeat(foot) {
+  let best = null, bd = 1e9;
+  for (const s of SEATS) { const dy = Math.abs(foot.y - s.y); if (dy > .3) continue; const d = Math.hypot(foot.x - s.stand.x, foot.z - s.stand.z); if (d < bd) { bd = d; best = s; } }
+  return bd < 0.75 ? best : null;
+}
+function sitAt(seat) {
+  state.seated = seat; player.yaw = Math.atan2(seat.x, seat.eye.z) * 0.8; player.pitch = Math.atan2(SCREEN_C.y - seat.eye.y, seat.eye.z) * .55;
+  state.lightTarget = 0.06; if (media.kind === 'idle') { media.kind = 'show'; media.showT = performance.now() / 1000; }
+  if (media.video) media.video.play().catch(() => {});
+  $('btnStand').classList.remove('hidden'); $('prompt').classList.add('hidden'); $('cross').classList.add('hidden');
+  toast(`${seat.row}열 ${seat.num}번에 앉았어요 · 조명이 어두워지고 상영이 시작됩니다`);
+}
+function standUp(silent) {
+  if (!state.seated) return; const s = state.seated; state.seated = null; setPlayerFoot(s.stand); state.lightTarget = 1;
+  if (media.kind === 'show') media.kind = 'idle';
+  $('btnStand').classList.add('hidden'); $('cross').classList.remove('hidden'); if (!silent) toast('일어났어요 · 조명이 다시 켜집니다');
+}
+$('btnStand').onclick = () => standUp(false);
+
+/* ---- 자동 걷기 + 길 안내 */
+function routeTo(seat, start) {
+  const lz = legZ(seat.ri); let lane = LANES[0], bd = 1e9;
+  for (const lx of LANES) { const d = Math.abs(lx - seat.x) + Math.abs(lx - start.x) * .15; if (d < bd) { bd = d; lane = lx; } }
+  const pts = [];
+  if (start.x < -W) pts.push(new THREE.Vector2(-W + 0.6, DOOR.zc)); else if (start.x > W) pts.push(new THREE.Vector2(W - 0.6, DOOR.zc));
+  if (start.z > D.rowA - 0.3 || start.x < -W || start.x > W) { pts.push(new THREE.Vector2(lane, Math.min(D.rowA - 0.6, DOOR.zc + 0.8))); }
+  pts.push(new THREE.Vector2(lane, lz), new THREE.Vector2(seat.stand.x, lz));
+  return pts;
+}
+function floorY(x, z) { if (z < D.rowA) return 0; const i = Math.min(15, Math.floor((z - D.rowA) / D.pitch)); let y = TIER_Y[i]; for (const b of STEP_BOXES) if (x > b.x0 && x < b.x1 && z > b.z0 && z < b.z1) y = Math.max(y, b.y); return y; }
+function drawGuide(pts, from) {
+  const o = new THREE.Object3D(); let n = 0; const all = [new THREE.Vector2(from.x, from.z), ...pts];
+  for (let k = 0; k < all.length - 1 && n < 400; k++) {
+    const a = all[k], b = all[k + 1], L = a.distanceTo(b), ang = Math.atan2(b.x - a.x, b.y - a.y);
+    for (let t = 0.4; t < L && n < 400; t += 0.7) { const x = a.x + (b.x - a.x) * t / L, z = a.y + (b.y - a.y) * t / L; o.position.set(x, floorY(x, z) + .03, z); o.rotation.set(0, ang + Math.PI, 0); o.updateMatrix(); chevrons.setMatrixAt(n++, o.matrix); }
+  }
+  chevrons.count = n; chevrons.instanceMatrix.needsUpdate = true;
+}
+function followStep(auto, dt, speed) {
+  const f = playerFoot(); const tgt = auto.pts[auto.k]; if (!tgt) return true;
+  const dx = tgt.x - f.x, dz = tgt.y - f.z, d = Math.hypot(dx, dz);
+  if (d < 0.12) { auto.k++; return auto.k >= auto.pts.length; }
+  const step = Math.min(d, speed * dt); stepPlayer(dt, dx / d * step, dz / d * step);
+  auto.yaw = Math.atan2(-dx, -dz); return false;
+}
+function startAuto(seat) {
+  const f = playerFoot(); state.auto = { seat, pts: routeTo(seat, f), k: 0, t: 0 }; drawGuide(state.auto.pts, f);
+  $('guide').classList.remove('hidden');
+}
+function stopAuto() { state.auto = null; chevrons.count = 0; $('guide').classList.add('hidden'); }
+$('btnManual').onclick = () => { if (state.auto) { const s = state.auto.seat; state.auto.manual = true; $('guideTxt').textContent = `화살표를 따라 ${s.row}열 ${s.num}번으로 · E로 앉기`; $('btnManual').classList.add('hidden'); } };
+$('btnSkip').onclick = () => { if (state.auto) { const s = state.auto.seat; stopAuto(); setPlayerFoot(s.stand); sitAt(s); } };
+
+/* ---- 테스트용: 물리를 그대로 돌려 모든 좌석까지 걸어갈 수 있는지 계산 */
+function simulateWalk(id, speed = 3, dt = 1 / 30) {
+  const seat = SEAT_BY_ID[id]; const save = playerCol.translation(); setPlayerFoot(SPAWN); player.grounded = false;
+  for (let i = 0; i < 30; i++) stepPlayer(dt, 0, 0);
+  const auto = { seat, pts: routeTo(seat, playerFoot()), k: 0 }; let steps = 0, done = false;
+  const wp = []; let lastK = 0, kSteps = 0;
+  const maxK = Math.ceil(20 / dt); while (steps < maxK * 6 && !done) { done = followStep(auto, dt, speed); steps++; if (auto.k !== lastK) { lastK = auto.k; kSteps = 0; } else if (++kSteps > maxK) break; }
+  const f = playerFoot(); const ok = done && Math.hypot(f.x - seat.stand.x, f.z - seat.stand.z) < 0.2 && Math.abs(f.y - seat.y) < 0.15 && nearestSeat(f) === seat;
+  const res = { id, ok, steps, foot: [f.x.toFixed(2), f.y.toFixed(2), f.z.toFixed(2)], waypoint: auto.k + '/' + auto.pts.length };
+  playerCol.setTranslation(save); return res;
+}
+function testTargets() {
+  const out = new Set();
+  ROWS.split('').forEach((r, ri) => { const list = ROW_SEATS[r]; out.add(r + list[0]); out.add(r + list[list.length - 1]); for (const run of RUNS[ri]) { out.add(r + run.a); out.add(r + run.b); } });
+  return [...out];
+}
+window.__cinema = { teleport: id => { standUp(true); setPlayerFoot(SEAT_BY_ID[id].stand); player.yaw = 0; }, media, BACKEND, SEATS, simulateWalk, testTargets, testAll: (sp, dt) => testTargets().map(id => simulateWalk(id, sp, dt)).filter(r => !r.ok), loadFile, state, sitAt: id => { setPlayerFoot(SEAT_BY_ID[id].stand); sitAt(SEAT_BY_ID[id]); }, startWalk, player, playerFoot, nearestSeat, seatMetrics: id => seatMetrics(SEAT_BY_ID[id], state.occupied) };
+
+/* =====================================================================
+   11. 예매 흐름
+   ===================================================================== */
+const STEPS = ['영화', '날짜·회차', '인원', '좌석', '결제', '모바일 티켓'];
+const bk = state.bk;
+const won = n => n.toLocaleString('ko-KR') + '원';
+const people = () => bk.cnt.adult + bk.cnt.teen + bk.cnt.senior;
+const movieOf = id => MOVIES.find(m => m.id === id);
+const dow = ymd => '일월화수목금토'[new Date(+ymd.slice(0, 4), +ymd.slice(4, 6) - 1, +ymd.slice(6)).getDay()];
+const ageCls = a => a === 12 ? 'a12' : a === 15 ? 'a15' : a === 19 ? 'a19' : 'aall';
+function openBooking() { stopAuto(); standUp(true); bk.step = Math.min(bk.step, 5); if (bk.ticket) bk.step = 5; showOnly('booking'); renderBk(); }
+function resetBooking() { Object.assign(bk, { step: 0, movie: null, date: null, session: null, cnt: { adult: 0, teen: 0, senior: 0 }, seats: [], sold: new Set(), pay: null, ticket: null }); resetPreview(); }
+$('btnBook').onclick = () => { if (!bk.ticket) bk.step = 0; openBooking(); };
+$('btnTicket').onclick = () => { bk.step = 5; openBooking(); };
+function renderBk() {
+  $('steps').innerHTML = STEPS.map((s, i) => `<span class="step ${i === bk.step ? 'on' : i < bk.step ? 'done' : ''}">${i + 1}. ${s}</span>`).join('') + '<span class="sp"></span><button class="btn sm" id="bkClose">닫기</button>';
+  $('bkClose').disabled = paying; $('bkClose').onclick = () => { if (paying) return; resetPreview(); showOnly('home'); };
+  const body = $('bkBody'); const m = movieOf(bk.movie);
+  if (bk.step === 0) {
+    body.innerHTML = `<p class="note">지금 용산아이파크몰 IMAX관에서 상영·예매 중인 영화 (확인: ${CHECKED_AT}, CGV 공식 예매 페이지)</p><div class="movies">${MOVIES.map(mv => {
+      const ss = SESSIONS.filter(s => s.mid === mv.id); const days = [...new Set(ss.map(s => s.ymd))];
+      return `<button class="movie ${bk.movie === mv.id ? 'sel' : ''}" data-m="${mv.id}"><img src="${POSTER(mv.id)}" alt="${mv.title} 포스터" loading="lazy" referrerpolicy="no-referrer" onerror="this.style.visibility='hidden'"><div class="mi"><h3><span class="age ${ageCls(mv.age)}">${mv.age}</span>${mv.title}</h3><div class="meta">${mv.ageTxt} · ${mv.runtime}분<br>${mv.format} · ${mv.note}<br>IMAX관 ${ss.length}회차 · ${+days[0].slice(4, 6)}/${+days[0].slice(6)}~${+days.at(-1).slice(4, 6)}/${+days.at(-1).slice(6)}</div></div></button>`; }).join('')}</div>
+      <p class="note">상영 시간은 CGV 회차표의 본편 시작~종료 시각으로 계산했습니다. 포스터·등급은 CGV 공식 페이지 기준입니다.</p>`;
+    body.querySelectorAll('.movie').forEach(b => b.onclick = () => { if (bk.movie !== b.dataset.m) { bk.movie = b.dataset.m; bk.date = null; bk.session = null; bk.seats = []; bk.sold = new Set(); resetPreview(); } renderBk(); });
+  } else if (bk.step === 1) {
+    const ss = SESSIONS.filter(s => s.mid === bk.movie); const days = [...new Set(ss.map(s => s.ymd))]; if (!bk.date) bk.date = days[0];
+    body.innerHTML = `<div class="dates">${days.map(d => `<button class="date ${d === bk.date ? 'sel' : ''} ${dow(d) === '일' ? 'sun' : dow(d) === '토' ? 'sat' : ''}" data-d="${d}">${+d.slice(4, 6)}월<b>${+d.slice(6)}</b>${dow(d)}</button>`).join('')}</div>
+      <h4 style="margin:0 0 10px">${m.title} · IMAX관 <span class="note">(${TOTAL}석)</span></h4>
+      <div class="times">${ss.filter(s => s.ymd === bk.date).map(s => { const closed = saleClosed(s), so = s.free === 0; return `<button class="time ${bk.session === s.idx ? 'sel' : ''}" data-s="${s.idx}" ${closed || so ? 'disabled' : ''}><b>${hm(s.st)}</b> ~ ${hm(s.en)}<small>${so ? '매진' : closed ? '예매 종료' : `남은 좌석 ${s.free} / ${TOTAL}`}</small></button>`; }).join('')}</div>
+      <p class="note">남은 좌석 수는 ${CHECKED_AT} 확인 값입니다. 매진·예매 종료 회차는 고를 수 없어요.</p>`;
+    body.querySelectorAll('.date').forEach(b => b.onclick = () => { if (bk.date !== b.dataset.d) { bk.date = b.dataset.d; bk.session = null; bk.seats = []; bk.sold = new Set(); resetPreview(); } renderBk(); });
+    body.querySelectorAll('.time').forEach(b => b.onclick = () => { const s = SESSIONS[+b.dataset.s]; if (bk.session !== s.idx) { bk.session = s.idx; bk.seats = []; bk.sold = soldFor(s); resetPreview(); const cap = Math.min(MAX_PER_BOOKING, s.free); while (people() > cap) { for (const k of ['senior', 'teen', 'adult']) if (bk.cnt[k] > 0 && people() > cap) bk.cnt[k]--; } } renderBk(); });
+  } else if (bk.step === 2) {
+    const s = SESSIONS[bk.session], cap = Math.min(MAX_PER_BOOKING, s.free);
+    const T = [['adult', '일반', ''], ['teen', '청소년', '만 13~18세'], ['senior', '우대', '경로·장애인·국가유공자']];
+    body.innerHTML = `<p class="note">이 회차 남은 좌석 ${s.free}석 · 한 번에 최대 ${cap}명까지 고를 수 있어요.</p><div class="people">${T.map(([k, n, d]) => `<div class="pp"><div class="l">${n}<small>${d}${d ? ' · ' : ''}${won(PRICES[k])} (예시)</small></div><button data-k="${k}" data-v="-1" ${bk.cnt[k] <= 0 ? 'disabled' : ''}>−</button><span class="n">${bk.cnt[k]}</span><button data-k="${k}" data-v="1" ${people() >= cap ? 'disabled' : ''}>+</button></div>`).join('')}</div>`;
+    body.querySelectorAll('.pp button').forEach(b => b.onclick = () => { bk.cnt[b.dataset.k] += +b.dataset.v; if (bk.seats.length > people()) bk.seats.length = people(); renderBk(); });
+  } else if (bk.step === 3) {
+    renderMap(body);
+  } else if (bk.step === 4) {
+    const lines = [['adult', '일반'], ['teen', '청소년'], ['senior', '우대']].filter(([k]) => bk.cnt[k] > 0);
+    const tot = lines.reduce((a, [k]) => a + bk.cnt[k] * PRICES[k], 0);
+    body.innerHTML = `<div class="paybox"><div class="card"><h4>예매 내용</h4>${sumHtml()}<div style="margin-top:10px">${lines.map(([k, n]) => `<div class="line"><span>${n} × ${bk.cnt[k]}</span><span>${won(bk.cnt[k] * PRICES[k])}</span></div>`).join('')}<div class="line tot"><span>결제 금액</span><span>${won(tot)}</span></div></div><p class="note">가격은 예시입니다. 실제 CGV 가격과 다를 수 있어요.</p></div>
+      <div class="card"><h4>결제 수단 (가짜)</h4><div class="pm">${['체험용 카드', '체험용 간편결제', '체험용 포인트'].map(p => `<button class="${bk.pay === p ? 'sel' : ''}" data-p="${p}">${p}</button>`).join('')}</div><p class="note" style="margin-top:12px">이 페이지는 카드 번호 등 어떤 결제 정보도 받지 않으며 실제로 돈이 나가지 않습니다. 결제 버튼을 누르면 체험용 모바일 티켓이 만들어집니다.</p></div></div>`;
+    body.querySelectorAll('.pm button').forEach(b => b.onclick = () => { bk.pay = b.dataset.p; renderBk(); });
+  } else if (bk.step === 5) {
+    const t = bk.ticket; const s = SESSIONS[bk.session];
+    body.innerHTML = `<div class="ticket"><div class="tt"><small>체험용 모바일 티켓 · 입장 불가</small><div style="font-size:20px;font-weight:800;margin-top:4px">${m.title}</div><div style="font-size:12px;opacity:.8">${m.format} · ${m.ageTxt}</div></div><div class="tb"><div>CGV 용산아이파크몰 · <b>IMAX관</b></div><div>${+s.ymd.slice(4, 6)}월 ${+s.ymd.slice(6)}일(${dow(s.ymd)}) ${hm(s.st)} ~ ${hm(s.en)}</div><div>좌석 <b>${bk.seats.map(id => id.replace(/^([A-P])/, '$1열 ') + '번').join(', ')}</b></div><div>${peopleTxt()}</div><div style="font-size:12px;color:#666">예매번호 ${t.no} (가짜)</div></div><div class="perf"></div><div class="qr" style="padding-top:16px"><canvas id="qr" width="29" height="29"></canvas><div style="font-size:12px;color:#555">체험용 무늬입니다.<br>실제 극장에서 쓸 수 없어요.</div></div></div>`;
+    drawFakeQr($('qr'), t.no);
+    body.insertAdjacentHTML('beforeend', '<p style="text-align:center;margin-top:16px"><button class="btn sm" id="bkNew">새로 예매하기</button></p>'); $('bkNew').onclick = () => { resetBooking(); renderBk(); };
+  }
+  // 아래 요약·버튼
+  $('bkSum').innerHTML = bk.step < 5 ? sumHtml() : '입장하면 입구에서 내 좌석까지 안내 화살표를 따라 자동으로 걸어갑니다.';
+  const okNext = [() => !!bk.movie, () => bk.session != null, () => people() > 0, () => bk.seats.length === people(), () => !!bk.pay, () => true][bk.step]();
+  $('bkPrev').disabled = paying || bk.step === 0 || bk.step === 5; $('bkNext').disabled = !okNext;
+  $('bkNext').textContent = bk.step === 4 ? '결제하기 (가짜)' : bk.step === 5 ? '입장하기' : '다음';
+}
+function peopleTxt() { return [['adult', '일반'], ['teen', '청소년'], ['senior', '우대']].filter(([k]) => bk.cnt[k]).map(([k, n]) => `${n} ${bk.cnt[k]}명`).join(' · '); }
+function sumHtml() {
+  const m = movieOf(bk.movie); const s = bk.session != null ? SESSIONS[bk.session] : null;
+  return [m ? `<b>${m.title}</b>` : '영화를 골라 주세요', s ? `${+s.ymd.slice(4, 6)}/${+s.ymd.slice(6)}(${dow(s.ymd)}) ${hm(s.st)}` : '', people() ? peopleTxt() : '', bk.seats.length ? '좌석 ' + bk.seats.join(', ') : ''].filter(Boolean).join(' · ');
+}
+function drawFakeQr(c, seed) { const g = c.getContext('2d'); let a = seed; const r = () => (a = (a * 1103515245 + 12345) & 0x7fffffff) / 0x7fffffff; g.fillStyle = '#fff'; g.fillRect(0, 0, 29, 29); g.fillStyle = '#111'; for (let y = 0; y < 29; y++) for (let x = 0; x < 29; x++) if (r() > .55) g.fillRect(x, y, 1, 1); for (const [x, y] of [[0, 0], [22, 0], [0, 22]]) { g.fillStyle = '#111'; g.fillRect(x, y, 7, 7); g.fillStyle = '#fff'; g.fillRect(x + 1, y + 1, 5, 5); g.fillStyle = '#111'; g.fillRect(x + 2, y + 2, 3, 3); } }
+$('bkPrev').onclick = () => { if (paying) return; if (bk.step === 3) resetPreview(); bk.step = Math.max(0, bk.step - 1); renderBk(); };
+$('bkNext').onclick = async () => {
+  if (bk.step === 4) { paying = true; renderBk(); $('bkNext').disabled = true; $('bkNext').textContent = '결제 중…'; await new Promise(r => setTimeout(r, 900)); paying = false; if (state.mode !== 'booking' || bk.step !== 4) { renderBk(); return; } bk.ticket = { no: Math.floor(1e9 + Math.random() * 9e9) }; bk.step = 5; renderBk(); toast('가짜 결제가 끝났어요 · 체험용 모바일 티켓이 만들어졌습니다'); return; }
+  if (bk.step === 5) { enterHall(); return; }
+  bk.step++; renderBk();
+};
+function renderMap(body) {
+  const need = people();
+  let html = `<div class="legend"><span><i style="background:#4a4d57"></i>선택 가능</span><span><i style="background:#26272c"></i>판매됨</span><span><i style="background:var(--red)"></i>내 좌석</span><span>${state.pv.cmpPick ? '<b style="color:#4fc3f7">비교할 두 번째 좌석을 누르세요</b>' : `좌석을 누르면 그 자리에서 본 3D 시야가 열려요 · ${bk.seats.length}/${need}석 선택`}</span></div><div style="overflow:auto"><div class="mapwrap"><div class="screenbar"></div><div class="screenlbl">SCREEN</div>`;
+  ROWS.split('').forEach(r => {
+    html += `<div class="srow"><span class="rl">${r}</span>`;
+    for (let c = 1; c <= 45; c++) {
+      if (ROW_SEATS[r].includes(c)) { const id = r + c; const cls = bk.sold.has(id) ? 'sold' : bk.seats.includes(id) ? 'mine' : ''; html += `<button class="seat ${cls} ${state.pv.seats[0] === id && state.pv.cmpPick ? 'cmp' : ''}" data-id="${id}" title="${r}열 ${c}번${bk.sold.has(id) ? ' (판매됨)' : ''}" ${bk.sold.has(id) ? 'disabled' : ''}>${c}</button>`; }
+      else html += '<span class="gap"></span>';
+      if (GAPS_AFTER.includes(c)) html += '<span class="aisle"></span>';
+    }
+    html += `<span class="rl">${r}</span></div>`;
+  });
+  html += `</div></div><p class="note">좌석 번호·통로·빠진 번호는 실제 배치(무코 좌석 DB 624석, 관람 후기 좌석 사진과 대조)를 따랐습니다. 판매된 좌석의 <b>위치</b>는 CGV 로그인 없이 볼 수 없어 남은 좌석 수에 맞춘 예시입니다.</p>`;
+  body.innerHTML = html;
+  body.querySelectorAll('.seat').forEach(b => b.onclick = () => {
+    const id = b.dataset.id;
+    if (state.pv.cmpPick) { state.pv.cmpPick = false; if (id !== state.pv.seats[0]) state.pv.seats = [state.pv.seats[0], id]; openPreview(); return; }
+    state.pv.seats = [id]; openPreview();
+  });
+}
+
+/* ---- 3D 시야 미리 보기 (한 좌석 / 두 좌석 비교) */
+function openPreview() {
+  toastEl.style.opacity = 0;
+  showOnly('preview'); setOccupied(new Set(bk.sold)); state.lightTarget = 0.35; if (media.kind === 'idle') { media.kind = 'show'; media.showT = performance.now() / 1000 - 8; }
+  state.pv.seats.forEach((id, k) => { const s = SEAT_BY_ID[id]; state.pv.yaw[k] = Math.atan2(s.eye.x, s.eye.z) * 0; state.pv.pitch[k] = Math.atan2(SCREEN_C.y - s.eye.y, s.eye.z) * .6; });
+  const two = state.pv.seats.length === 2;
+  $('pvSplit').classList.toggle('hidden', !two); $('pane1').classList.toggle('hidden', !two); $('pvCmp').textContent = two ? '비교 끝내기' : '다른 좌석과 비교';
+  state.pv.seats.forEach((id, k) => {
+    const s = SEAT_BY_ID[id], mt = seatMetrics(s, bk.sold), mine = bk.seats.includes(id);
+    const full = bk.seats.length >= people() && !mine;
+    $('pane' + k).innerHTML = `<h4>${s.row}열 ${s.num}번 <span class="note">${mine ? '· 선택함' : ''}</span></h4><div class="metrics">
+      <div>스크린까지 거리<b>${mt.dist.toFixed(1)} m</b></div>
+      <div>올려다보는 각도<b>${mt.up.toFixed(1)}°</b></div>
+      <div>시야에서 스크린 비율<b>${Math.round(mt.fov * 100)}%</b><em>수평 ${mt.hAng.toFixed(0)}° / 양안 시야 약 120°</em></div>
+      <div>앞사람이 가리는 비율<b>${(mt.full * 100).toFixed(1)}%</b><em>앞줄 만석 가정 · 지금 판매 기준 ${(mt.now * 100).toFixed(1)}%</em></div></div>
+      <p class="note" style="margin:8px 0">거리·각도는 추정 치수(열 간격 ${D.pitch} m, 단 높이 등)로 계산했어요.</p>
+      <button class="btn ${mine ? '' : 'primary'} sm" data-pick="${id}" ${full ? 'disabled' : ''}>${mine ? '선택 취소' : full ? `이미 ${people()}석 선택함` : '이 좌석 선택'}</button>`;
+    $('pane' + k).querySelector('[data-pick]').onclick = () => { if (!mine && bk.sold.has(id)) { toast('이미 팔린 좌석이에요'); return; } if (mine) bk.seats = bk.seats.filter(x => x !== id); else bk.seats.push(id); const msg = mine ? `${s.row}열 ${s.num}번 선택 취소` : `${s.row}열 ${s.num}번 선택 (${bk.seats.length}/${people()})`; if (bk.seats.length >= people() && !mine) backToMap(); else openPreview(); toast(msg); };
+  });
+}
+function backToMap() { state.pv.cmpPick = false; state.lightTarget = 1; if (media.kind === 'show') media.kind = 'idle'; showOnly('booking'); renderBk(); }
+$('pvBack').onclick = backToMap;
+$('pvCmp').onclick = () => { if (state.pv.seats.length === 2) { state.pv.seats = [state.pv.seats[0]]; openPreview(); } else { state.pv.cmpPick = true; showOnly('booking'); renderBk(); toast('비교할 두 번째 좌석을 지도에서 고르세요'); } };
+
+/* ---- 입장 */
+function enterHall() {
+  const s = SESSIONS[bk.session]; state.mine = new Set(bk.seats);
+  const occ = new Set(bk.sold); bk.seats.slice(1).forEach(id => occ.add(id)); // 일행은 먼저 앉아 있음
+  setOccupied(occ); if (media.kind === 'show') media.kind = 'idle'; state.lightTarget = 1;
+  startWalk(true); const seat = SEAT_BY_ID[bk.seats[0]]; startAuto(seat);
+  $('guideTxt').textContent = `${seat.row}열 ${seat.num}번까지 안내 중…`; $('btnManual').classList.remove('hidden');
+  toast(`${hm(s.st)} 회차 입장 · 안내 화살표를 따라 자동으로 걸어갑니다`);
+}
+
+/* =====================================================================
+   12. 입력
+   ===================================================================== */
+addEventListener('keydown', e => {
+  if (e.target.tagName === 'INPUT') return; keys[e.code] = true;
+  if (state.mode !== 'walk') return;
+  if (e.code === 'KeyE') {
+    if (state.seated) return; const s = nearestSeat(playerFoot());
+    if (!s) return;
+    if (state.occupied.has(s.id)) { toast('관객이 앉아 있는 자리라 앉을 수 없어요'); return; }
+    if (state.auto) stopAuto(); sitAt(s);
+  }
+  if (['KeyW', 'KeyA', 'KeyS', 'KeyD'].includes(e.code) && state.auto && !state.auto.manual) { state.auto.manual = true; $('guideTxt').textContent = `화살표를 따라 ${state.auto.seat.row}열 ${state.auto.seat.num}번으로 · E로 앉기`; $('btnManual').classList.add('hidden'); }
+});
+addEventListener('keyup', e => { keys[e.code] = false; });
+addEventListener('blur', () => { for (const k in keys) keys[k] = false; });
+let drag = null;
+canvas.addEventListener('pointerdown', e => { drag = { x: e.clientX, y: e.clientY, k: state.mode === 'preview' && state.pv.seats.length === 2 && e.clientX > innerWidth / 2 ? 1 : 0 }; canvas.setPointerCapture(e.pointerId); });
+canvas.addEventListener('pointermove', e => {
+  if (!drag) return; const dx = e.clientX - drag.x, dy = e.clientY - drag.y; drag.x = e.clientX; drag.y = e.clientY;
+  if (state.mode === 'walk') { player.yaw -= dx * .004; player.pitch = THREE.MathUtils.clamp(player.pitch - dy * .004, -1.3, 1.3); }
+  else if (state.mode === 'preview') { const k = drag.k; state.pv.yaw[k] -= dx * .004; state.pv.pitch[k] = THREE.MathUtils.clamp(state.pv.pitch[k] - dy * .004, -1.2, 1.4); }
+});
+canvas.addEventListener('pointerup', () => drag = null); canvas.addEventListener('pointercancel', () => drag = null);
+addEventListener('resize', () => { renderer.setSize(innerWidth, innerHeight); camera.aspect = innerWidth / innerHeight; camera.updateProjectionMatrix(); });
+
+/* ---- 치수·출처 */
+$('btnInfo').onclick = () => {
+  const ok = '<span class="tag ok">확인</span>', est = '<span class="tag est">추정</span>';
+  $('infoCard').innerHTML = `<h3 style="margin-top:0">치수와 출처</h3><table>
+  <tr><td>스크린 31 × 22.4 m (1.43:1), 레이저 IMAX</td><td>${ok}</td><td>CJ뉴스룸, 나무위키</td></tr>
+  <tr><td>A~P열 624석, 좌석 번호·통로(2|3, 15|16, 30|31, 43|44)·빠진 번호 (A16·20·21·25, E30, F~O의 15·30·43, P9~36)</td><td>${ok}</td><td>무코 좌석 DB(624석 합계 일치), 관람 후기 좌석 사진 번호와 대조. CGV 공식 좌석도는 로그인이 필요해 직접 대조하지 못함</td></tr>
+  <tr><td>출입구: 앞쪽(스크린 쪽) 양옆</td><td>${ok}</td><td>관람객 커뮤니티 증언. 문의 정확한 위치·크기는 ${est}</td></tr>
+  <tr><td>상영 영화·시간표·남은 좌석·등급·포스터</td><td>${ok}</td><td>CGV 공식 예매 페이지 (${CHECKED_AT})</td></tr>
+  <tr><td>좌석 폭 ${D.seatW} m · 통로 폭 ${D.aisleW} m · 열 간격 ${D.pitch} m</td><td>${est}</td><td></td></tr>
+  <tr><td>단 높이: 앞쪽 ${riser(1).toFixed(2)} m → 뒤쪽 ${riser(15).toFixed(2)} m (P열 바닥 ${TIER_Y[15].toFixed(2)} m)</td><td>${est}</td><td>앞쪽 단차가 작아 앞사람 머리가 화면 아래를 가린다는 후기(나무위키)를 반영</td></tr>
+  <tr><td>스크린 아래 끝 높이 ${D.screenBottom} m · 스크린~A열 ${D.rowA} m · 홀 폭 ${2 * D.hallHalfW} m · 천장 ${D.ceiling} m</td><td>${est}</td><td></td></tr>
+  <tr><td>앉은 눈높이 ${D.eyeSeated} m · 좌석 등받이 ${D.seatBackH} m</td><td>${est}</td><td></td></tr>
+  <tr><td>영사실 위치 (P열 위)</td><td>${est}</td><td>블로그 증언</td></tr>
+  <tr><td>판매된 좌석의 위치 · 가격</td><td>${est}</td><td>남은 좌석 수만 맞춘 예시 · 가격은 예시</td></tr></table>
+  <p class="note">three.js 0.187.0 (WebGPU, 안 되면 WebGL2) · Rapier 0.21.0 · jsDelivr. 지금 렌더러: ${BACKEND}. 이 페이지는 CGV와 관련 없는 비공식 체험물입니다.</p><button class="btn" onclick="document.getElementById('info').classList.add('hidden')">닫기</button>`;
+  $('info').classList.remove('hidden');
+};
+$('info').onclick = e => { if (e.target.id === 'info') $('info').classList.add('hidden'); };
+
+/* =====================================================================
+   13. 매 프레임
+   ===================================================================== */
+const timer = new THREE.Timer(); let frame = 0; const tmpDir = new THREE.Vector3();
+function updateLights(dt) {
+  state.light += (state.lightTarget - state.light) * Math.min(1, dt * 1.2); const L = state.light;
+  hemi.intensity = .02 + .5 * L; houseSpot.intensity = 60 * L; sconceLights.forEach(l => l.intensity = 14 * Math.max(.04, L));
+  M.sconce.emissiveIntensity = .15 + 2.9 * L; M.down.emissiveIntensity = .05 + 2.5 * L; M.led.emissiveIntensity = 1.6 + 1.9 * L;
+  screenLight.color.copy(lightColor); screenLight.intensity = (1.2 + 5 * lightLum) * (media.kind === 'idle' ? .5 : 1);
+  beamMat.opacity = (.02 + .1 * lightLum) * (1.2 - L);
+}
+function updateScreen(t) {
+  if (media.kind === 'idle') { if (frame % 3 === 0) { drawIdle(t); showTex.needsUpdate = true; } }
+  else if (media.kind === 'show') { if (frame % 2 === 0) { drawShow(t); showTex.needsUpdate = true; } }
+  else if (media.kind === 'video') { if (media.video && media.video.readyState >= 2) { drawMedia(); showTex.needsUpdate = true; } }
+  if (frame % 10 === 0) { ag.drawImage(showCanvas, 0, 0, 4, 4); const d = ag.getImageData(0, 0, 4, 4).data; let r = 0, g = 0, b = 0; for (let i = 0; i < 64; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; } r /= 16 * 255; g /= 16 * 255; b /= 16 * 255; lightLum = .3 * r + .59 * g + .11 * b; const mx = Math.max(r, g, b, .05); lightColor.setRGB(r / mx, g / mx, b / mx); }
+}
+function updateWalk(dt) {
+  const foot = playerFoot();
+  if (state.seated) { const s = state.seated; camera.position.copy(s.eye); }
+  else if (state.auto && !state.auto.manual) {
+    const done = followStep(state.auto, dt, 1.5);
+    if (state.auto && state.auto.yaw != null) { const dy = Math.atan2(Math.sin(state.auto.yaw - player.yaw), Math.cos(state.auto.yaw - player.yaw)); player.yaw += Math.sign(dy) * Math.min(Math.abs(dy), dt * 2.5); }
+    player.pitch *= .95;
+    const s = state.auto.seat; const left = Math.hypot(foot.x - s.stand.x, foot.z - s.stand.z); $('guideTxt').textContent = `${s.row}열 ${s.num}번까지 ${left.toFixed(0)} m · 자동 걷기 중`;
+    if (done) { stopAuto(); sitAt(s); }
+  } else {
+    let fx = 0, fz = 0; if (keys.KeyW) fz -= 1; if (keys.KeyS) fz += 1; if (keys.KeyA) fx -= 1; if (keys.KeyD) fx += 1;
+    const sp = (keys.ShiftLeft || keys.ShiftRight) ? 3.6 : 1.5; const len = Math.hypot(fx, fz) || 1;
+    const c = Math.cos(player.yaw), s = Math.sin(player.yaw); const mx = (fx * c + fz * s) / len * sp * dt, mz = (-fx * s + fz * c) / len * sp * dt;
+    stepPlayer(dt, mx, mz);
+    if (state.auto && state.auto.manual) { const st = state.auto.seat; const f = playerFoot(); if (Math.hypot(f.x - st.stand.x, f.z - st.stand.z) < .5) $('guideTxt').textContent = `${st.row}열 ${st.num}번 앞이에요 · E를 눌러 앉기`; }
+  }
+  if (!state.seated) {
+    const f = playerFoot(); camera.position.set(f.x, f.y + CAP_HALF + CAP_R + .02 + EYE_ABOVE_CENTER, f.z);
+    const s = nearestSeat(f); const pr = $('prompt');
+    if (s) { pr.classList.remove('hidden'); pr.innerHTML = state.occupied.has(s.id) ? `${s.row}열 ${s.num}번 · 관객이 앉아 있어요` : `<b>E</b> ${s.row}열 ${s.num}번에 앉기${state.mine.has(s.id) ? ' (내 좌석)' : ''}`; } else pr.classList.add('hidden');
+  }
+  camera.rotation.set(0, 0, 0, 'YXZ'); camera.rotation.order = 'YXZ'; camera.rotation.y = player.yaw; camera.rotation.x = player.pitch;
+}
+function updateHome(t) { const a = t * .05; camera.position.set(Math.sin(a) * 10, 7 + Math.sin(t * .1) * 1.5, 22 + Math.cos(a) * 4); camera.lookAt(0, SCREEN_C.y * .6, 0); }
+renderer.setAnimationLoop(() => {
+  timer.update(); const dt = Math.min(timer.getDelta(), 1 / 20), t = timer.getElapsed(); frame++;
+  updateLights(dt); updateScreen(t);
+  if (state.mode === 'walk') updateWalk(dt); else if (state.mode !== 'preview') updateHome(t);
+  if (state.mode === 'preview') {
+    const two = state.pv.seats.length === 2, w = innerWidth, h = innerHeight;
+    renderer.setScissorTest(true); renderer.autoClear = false; renderer.setViewport(0, 0, w, h); renderer.setScissor(0, 0, w, h); renderer.clear();
+    state.pv.seats.forEach((id, k) => {
+      const s = SEAT_BY_ID[id], c = pvCams[k], vw = two ? w / 2 : w, x = two ? k * vw : 0;
+      c.aspect = vw / h; c.updateProjectionMatrix(); c.position.copy(s.eye); c.rotation.order = 'YXZ'; c.rotation.set(state.pv.pitch[k], state.pv.yaw[k], 0);
+      renderer.setViewport(x, 0, vw, h); renderer.setScissor(x, 0, vw, h); renderer.render(scene, c);
+    });
+    renderer.setScissorTest(false); renderer.setViewport(0, 0, w, h); renderer.autoClear = true;
+  } else {
+    if (state.mode === 'walk' && state.seated) { camera.rotation.order = 'YXZ'; }
+    pipeline.render();
+  }
+});
+
+$('checkedAt').textContent = CHECKED_AT;
+$('loadmsg').textContent = '상영관을 준비하는 중…';
+updateHome(0); try { await renderer.compileAsync(scene, camera); } catch (e) { console.warn(e); }
+$('loading').classList.add('hidden');
+showOnly('home');
+</script>
+</body>
+</html>
